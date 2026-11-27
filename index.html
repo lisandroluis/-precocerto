@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PreçoCerto — Lojas e Produtos</title>
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-2: #F8FAFC;
+      --surface-3: #E2E8F0;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --blue: #2563EB;
+      --blue-hover: #1D4ED8;
+      --green: #16A34A;
+      --admin: #7C3AED;
+      --danger: #DC2626;
+      --skel-a: #E2E8F0;
+      --skel-b: #F8FAFC;
+      --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.05);
+      --shadow-hover: 0 10px 24px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(37, 99, 235, 0.35);
+    }
+
+    body.dark {
+      --bg: #0B1120;
+      --surface: #111827;
+      --surface-2: #0F172A;
+      --surface-3: #1E293B;
+      --ink: #F8FAFC;
+      --muted: #94A3B8;
+      --border: #334155;
+      --blue: #2563EB;
+      --blue-hover: #1D4ED8;
+      --green: #16A34A;
+      --admin: #8B5CF6;
+      --danger: #F87171;
+      --skel-a: #1E293B;
+      --skel-b: #334155;
+      --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-hover: 0 14px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(37, 99, 235, 0.5);
+    }
+
+    @keyframes skeletonPulse {
+      0% { background-position: -240px 0; opacity: 0.72; }
+      50% { opacity: 1; }
+      100% { background-position: 240px 0; opacity: 0.72; }
+    }
+
+    @keyframes bestPriceIn {
+      0% { opacity: 0; transform: scale(0.84) translateY(4px); }
+      65% { opacity: 1; transform: scale(1.06) translateY(-1px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes bestPricePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.35); }
+      50% { box-shadow: 0 0 12px 2px rgba(22, 163, 74, 0.25); }
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 64px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    a:hover {
+      color: var(--blue-hover);
+      text-decoration: underline;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 15px 22px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .brand span { color: var(--blue); }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      padding: 10px 16px;
+      font-size: 0.96rem;
+      white-space: nowrap;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .nav-btn:hover { transform: translateY(-1px); border-color: var(--blue); }
+    .nav-btn.active { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
+    .nav-btn.admin-btn { background: var(--admin); border-color: var(--admin); color: #FFFFFF; }
+
+    .container {
+      max-width: 1160px;
+      margin: 24px auto;
+      padding: 0 18px;
+    }
+
+    /* BANNER DO PROJETO */
+    .banner-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-soft);
+      animation: cardEnter 0.32s ease both;
+    }
+
+    .banner-top {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .banner-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .banner-sub {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .banner-media {
+      height: 190px;
+      background-color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .banner-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      background-color: #FFFFFF;
+    }
+
+    /* CATEGORIAS */
+    .cat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .cat-btn:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-1px); }
+    .cat-btn.active { background: var(--blue); border-color: var(--blue); color: #FFFFFF; }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 22px;
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 12px;
+      align-items: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    @media (max-width: 760px) {
+      .toolbar { grid-template-columns: 1fr; }
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .check-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .check-open input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 20px;
+    }
+
+    /* SKELETON LOADING */
+    .skel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .skel-box {
+      background: linear-gradient(90deg, var(--skel-a) 25%, var(--skel-b) 50%, var(--skel-a) 75%);
+      background-size: 460px 100%;
+      animation: skeletonPulse 1.35s ease-in-out infinite;
+      border-radius: 8px;
+    }
+
+    .skel-img { height: 180px; border-radius: 0; }
+    .skel-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .skel-title { height: 22px; width: 78%; }
+    .skel-price { height: 26px; width: 45%; }
+    .skel-status { height: 22px; width: 55%; }
+
+    /* CARTÃO BRANCO PURO SOBRE FUNDO CINZA GELO */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      animation: cardEnter 0.32s ease both;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+      border-color: rgba(37, 99, 235, 0.45);
+    }
+
+    .img-wrap {
+      height: 180px;
+      background-color: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      background-color: #FFFFFF;
+      transition: transform 0.25s ease;
+    }
+
+    .card:hover .img-wrap img { transform: scale(1.05); }
+
+    .card-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .best-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: fit-content;
+      background: var(--green);
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      animation: bestPriceIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both,
+                 bestPricePulse 2.2s ease-in-out 0.45s infinite;
+    }
+
+    .prod-name {
+      font-size: 1.24rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .prod-price {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .store-status {
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .store-status.open { color: var(--green); }
+    .store-status.closed { color: var(--danger); }
+
+    /* MODAL / DETALHE AO CLICAR COM IMAGEM + DESCRIÇÃO */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+      animation: cardEnter 0.2s ease both;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .modal-img-box {
+      height: 195px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .modal-img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      background-color: #FFFFFF;
+    }
+
+    .modal-desc {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      padding: 14px 16px;
+      border-radius: 10px;
+    }
+
+    .modal-meta {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-blue, .wpp-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--blue);
+      color: #FFFFFF;
+      border: 1px solid var(--blue);
+      font-size: 1.04rem;
+      font-weight: 800;
+      padding: 12px 16px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-blue:hover, .wpp-btn:hover {
+      background: var(--blue-hover);
+      border-color: var(--blue-hover);
+      color: #FFFFFF;
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-soft);
+      animation: cardEnter 0.28s ease both;
+    }
+
+    .panel h2 { font-size: 1.26rem; font-weight: 900; color: var(--ink); margin-bottom: 14px; }
+
+    .two-cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 0.94rem; font-weight: 800; color: var(--ink); }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      padding: 8px 13px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-sm:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-1px); }
+    .btn-danger { border-color: var(--danger); color: var(--danger); background: transparent; }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .row:last-child { border-bottom: none; }
+
+    .admin-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .err { color: var(--danger); font-size: 0.95rem; font-weight: 800; margin-top: 8px; }
+    .hidden { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">Preço<span>Certo</span></div>
+      <div class="nav">
+        <span id="sessionInfo" style="font-size:0.94rem; font-weight:900;"></span>
+        <button type="button" class="nav-btn active" id="btnVitrine" onclick="showSection('vitrine')">Produtos</button>
+        <button type="button" class="nav-btn" id="btnLoja" onclick="openLoja()">Minha Loja</button>
+        <button type="button" class="nav-btn" id="btnTema" onclick="toggleTema()">Dark Mode</button>
+        <button type="button" class="nav-btn admin-btn hidden" id="btnVoltarAdmin" onclick="openAdmin()">Voltar ao Admin</button>
+        <button type="button" class="nav-btn hidden" id="btnSair" onclick="sair()">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <input type="file" id="fotoRapidaInput" accept="image/*" class="hidden" onchange="onFotoRapida(event)" />
+  <input type="file" id="bannerFileInput" accept="image/*" class="hidden" onchange="onBannerFile(event)" />
+
+  <!-- MODAL AO CLICAR NO PRODUTO: IMAGEM + DESCRIÇÃO -->
+  <div class="modal-backdrop hidden" id="modalProduto" onclick="fecharModalBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div class="modal-title" id="modalTitulo"></div>
+        <button type="button" class="btn-sm" onclick="fecharModal()">Fechar</button>
+      </div>
+      <div class="modal-img-box">
+        <img id="modalImg" src="" alt="" />
+      </div>
+      <div class="modal-desc" id="modalDescricao"></div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <a class="wpp-btn" id="modalWpp" href="#" target="_blank" rel="noopener">Contactar no WhatsApp</a>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- VITRINE -->
+    <section id="secVitrine">
+      <!-- BANNER DO PROJETO (VISUALIZAÇÃO NA VITRINE; EDIÇÃO APENAS NO ADMIN) -->
+      <div class="banner-box">
+        <div class="banner-top">
+          <div class="banner-title" id="bannerTituloView">PreçoCerto — Produtos e Lojas</div>
+          <div class="banner-sub" id="bannerSubView">Encontra o menor preço e vê se a loja está aberta agora.</div>
+        </div>
+        <div class="banner-media">
+          <img id="bannerImgView" src="" alt="Banner do projeto" />
+        </div>
+      </div>
+
+      <div class="cat-bar" id="catBar">
+        <button type="button" class="cat-btn active" data-cat="Todos" onclick="selecionarCategoria('Todos')">Todos</button>
+        <button type="button" class="cat-btn" data-cat="Higiene" onclick="selecionarCategoria('Higiene')">Higiene</button>
+        <button type="button" class="cat-btn" data-cat="Limpeza" onclick="selecionarCategoria('Limpeza')">Limpeza</button>
+        <button type="button" class="cat-btn" data-cat="Mercearia" onclick="selecionarCategoria('Mercearia')">Mercearia</button>
+        <button type="button" class="cat-btn" data-cat="Bebidas" onclick="selecionarCategoria('Bebidas')">Bebidas</button>
+        <button type="button" class="cat-btn" data-cat="Outros" onclick="selecionarCategoria('Outros')">Outros</button>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="busca" placeholder="Pesquisar produto..." oninput="carregarComSkeleton()" />
+        <select id="filtroLoja" onchange="carregarComSkeleton()">
+          <option value="all">Todas as lojas</option>
+        </select>
+        <label class="check-open">
+          <input type="checkbox" id="soAbertas" onchange="carregarComSkeleton()" />
+          <span>Só lojas abertas</span>
+        </label>
+      </div>
+
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- ACESSO LOJA -->
+    <section id="secAcesso" class="hidden">
+      <div class="two-cols">
+        <div class="panel">
+          <h2>Criar Nova Loja</h2>
+          <div class="field">
+            <label for="lojaNome">Nome da loja</label>
+            <input type="text" id="lojaNome" placeholder="Ex: Mercearia Sol" />
+          </div>
+          <div class="field">
+            <label for="lojaBairro">Bairro</label>
+            <input type="text" id="lojaBairro" placeholder="Ex: Achada Santo António" />
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="lojaAbre">Abre às</label>
+              <input type="time" id="lojaAbre" value="08:00" />
+            </div>
+            <div class="field">
+              <label for="lojaFecha">Fecha às</label>
+              <input type="time" id="lojaFecha" value="20:00" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="lojaWpp">WhatsApp</label>
+            <input type="text" id="lojaWpp" placeholder="Ex: 2389912345" />
+          </div>
+          <div class="field">
+            <label for="lojaCod">Código (opcional)</label>
+            <input type="text" id="lojaCod" placeholder="Ex: MINHA1" />
+          </div>
+          <button type="button" class="btn-blue" onclick="criarLoja()">Criar Loja</button>
+          <div class="err" id="errCriar"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Entrar na Loja</h2>
+          <div class="field">
+            <label for="codEntrar">Código da loja</label>
+            <input type="text" id="codEntrar" placeholder="Ex: LOJA1" onkeydown="if(event.key==='Enter') entrarLoja()" />
+          </div>
+          <button type="button" class="btn-blue" onclick="entrarLoja()">Entrar</button>
+          <div class="err" id="errEntrar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAINEL DA LOJA -->
+    <section id="secLoja" class="hidden">
+      <div class="panel">
+        <h2 id="tituloLoja">Gestão da Loja</h2>
+        <div id="estadoLojaBox"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Adicionar Produto</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="pNome">Nome do produto</label>
+            <input type="text" id="pNome" placeholder="Ex: Sabão Líquido" />
+          </div>
+          <div class="field">
+            <label for="pCat">Categoria</label>
+            <select id="pCat">
+              <option value="Higiene">Higiene</option>
+              <option value="Limpeza">Limpeza</option>
+              <option value="Mercearia">Mercearia</option>
+              <option value="Bebidas">Bebidas</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pPreco">Preço</label>
+            <input type="number" id="pPreco" min="1" placeholder="Ex: 450" />
+          </div>
+          <div class="field">
+            <label for="pDesc">Descrição do produto</label>
+            <input type="text" id="pDesc" placeholder="Ex: Ideal para limpar superfícies e roupas." />
+          </div>
+          <div class="field">
+            <label for="pFile">Foto do dispositivo</label>
+            <input type="file" id="pFile" accept="image/*" />
+          </div>
+          <div class="field">
+            <label for="pUrl">Ou link da foto</label>
+            <input type="text" id="pUrl" placeholder="https://..." />
+          </div>
+        </div>
+        <button type="button" class="btn-blue" onclick="addProduto()">Guardar Produto</button>
+      </div>
+
+      <div class="panel">
+        <h2>Produtos da Loja</h2>
+        <div id="listaProdLoja"></div>
+      </div>
+    </section>
+
+    <!-- LOGIN ADMIN -->
+    <section id="secAdminLogin" class="hidden">
+      <div class="panel" style="max-width:440px; margin:0 auto;">
+        <h2>Acesso Admin</h2>
+        <div class="field">
+          <label for="admEmail">E-mail</label>
+          <input type="email" id="admEmail" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="admPin">PIN</label>
+          <input type="password" id="admPin" autocomplete="current-password" onkeydown="if(event.key==='Enter') loginAdmin()" />
+        </div>
+        <button type="button" class="btn-blue" onclick="loginAdmin()">Entrar</button>
+        <div class="err" id="errAdmin"></div>
+      </div>
+    </section>
+
+    <!-- PAINEL ADMIN -->
+    <section id="secAdmin" class="hidden">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h2 style="margin:0;">Painel do Administrador</h2>
+          <button type="button" class="btn-sm" onclick="reporExemplos()">Repor exemplos</button>
+        </div>
+        <div id="admStats" style="margin-top:10px; font-weight:700;"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Banner do Projeto (Só Admin)</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="admBTitulo">Título do banner</label>
+            <input type="text" id="admBTitulo" />
+          </div>
+          <div class="field">
+            <label for="admBSub">Subtítulo do banner</label>
+            <input type="text" id="admBSub" />
+          </div>
+          <div class="field">
+            <label for="admBUrl">Link da imagem do banner</label>
+            <input type="text" id="admBUrl" placeholder="https://..." />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-blue" onclick="admGuardarBanner()">Guardar Banner</button>
+          <button type="button" class="btn-sm" onclick="pedirBannerFoto()">Mudar imagem do banner</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Lojas</h2>
+        <div id="admLojas"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Produtos, Categorias e Descrições</h2>
+        <div id="admProdutos"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    var ADMIN_EMAIL = "Lisandroluissemedo@gmail.com";
+    var ADMIN_PIN = "semedomoreno";
+    var CATEGORIAS = ["Higiene", "Limpeza", "Mercearia", "Bebidas", "Outros"];
+
+    function svgBanner() {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="220">' +
+        '<rect width="1100" height="220" rx="14" fill="#FFFFFF"/>' +
+        '<rect x="12" y="12" width="1076" height="196" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>' +
+        '<circle cx="150" cy="110" r="44" fill="#2563EB" opacity="0.12"/>' +
+        '<circle cx="960" cy="110" r="52" fill="#16A34A" opacity="0.12"/>' +
+        '<text x="550" y="98" text-anchor="middle" fill="#0F172A" font-family="sans-serif" font-size="32" font-weight="900">PreçoCerto — Ofertas e Lojas Locais</text>' +
+        '<text x="550" y="138" text-anchor="middle" fill="#475569" font-family="sans-serif" font-size="18" font-weight="700">Menor preço em destaque • Lojas abertas ou fechadas • Clique para ver detalhes</text>' +
+        '</svg>';
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    var BANNER_EX = {
+      title: "PreçoCerto — Produtos e Lojas",
+      subtitle: "Encontra o menor preço e vê se a loja está aberta agora.",
+      imgUrl: ""
+    };
+
+    var LOJAS_EX = [
+      { id: 1, code: "LOJA1", name: "Mercearia Central", bairro: "Achada Santo António", openHour: "07:30", closeHour: "21:00", manualStatus: "auto", whatsapp: "2389911001" },
+      { id: 2, code: "LOJA2", name: "Mini-Mercado Esperança", bairro: "Plateau", openHour: "08:00", closeHour: "20:00", manualStatus: "auto", whatsapp: "2389911002" },
+      { id: 3, code: "LOJA3", name: "Super-Bairro Terra Branca", bairro: "Terra Branca", openHour: "07:00", closeHour: "22:00", manualStatus: "auto", whatsapp: "2389911003" }
+    ];
+
+    var PRODS_EX = [
+      { id: 1, name: "Sabonete Líquido Higiene", category: "Higiene", description: "Sabonete líquido suave para mãos e corpo, ajuda a manter a pele limpa no dia a dia.", price: 140, storeId: 1, imgUrl: "" },
+      { id: 2, name: "Detergente Multiusos Limpeza", category: "Limpeza", description: "Detergente eficaz para limpar bancadas, cozinhas e superfícies domésticas.", price: 165, storeId: 2, imgUrl: "" },
+      { id: 3, name: "Arroz Branco 5kg", category: "Mercearia", description: "Arroz branco de grão selecionado em saco de 5 kg, solto e ideal para refeições em família.", price: 450, storeId: 1, imgUrl: "" },
+      { id: 4, name: "Água Mineral 0,5L", category: "Bebidas", description: "Água mineral natural leve e refrescante em garrafa de 500 ml para levar.", price: 60, storeId: 1, imgUrl: "" },
+      { id: 5, name: "Desinfetante Chão Fresco", category: "Limpeza", description: "Desinfetante para pisos com perfume fresco e ação de limpeza diária.", price: 180, storeId: 3, imgUrl: "" },
+      { id: 6, name: "Pasta de Dentes Fresh", category: "Higiene", description: "Creme dental com proteção anticáries e sensação de frescura prolongada.", price: 95, storeId: 3, imgUrl: "" }
+    ];
+
+    var banner = JSON.parse(JSON.stringify(BANNER_EX));
+    var stores = JSON.parse(JSON.stringify(LOJAS_EX));
+    var products = JSON.parse(JSON.stringify(PRODS_EX));
+    var categoriaAtiva = "Todos";
+    var lojaAtivaId = null;
+    var adminAtivo = false;
+    var secAtual = "vitrine";
+    var alvoFotoId = null;
+    var fotoPorAdmin = false;
+    var skeletonTimer = null;
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function inferirCategoria(nome) {
+      var n = (nome || "").toLowerCase();
+      if (n.indexOf("sabonete") !== -1 || n.indexOf("shampoo") !== -1 || n.indexOf("dente") !== -1 || n.indexOf("higiene") !== -1 || n.indexOf("desodor") !== -1) return "Higiene";
+      if (n.indexOf("limpeza") !== -1 || n.indexOf("deterg") !== -1 || n.indexOf("desinf") !== -1 || n.indexOf("lixívia") !== -1 || n.indexOf("lixivia") !== -1 || n.indexOf("sabão") !== -1 || n.indexOf("sabao") !== -1) return "Limpeza";
+      if (n.indexOf("água") !== -1 || n.indexOf("agua") !== -1 || n.indexOf("sumo") !== -1 || n.indexOf("refriger") !== -1 || n.indexOf("bebida") !== -1) return "Bebidas";
+      if (n.indexOf("arroz") !== -1 || n.indexOf("feijão") !== -1 || n.indexOf("óleo") !== -1 || n.indexOf("oleo") !== -1 || n.indexOf("açúcar") !== -1 || n.indexOf("esparguete") !== -1 || n.indexOf("massa") !== -1) return "Mercearia";
+      return "Outros";
+    }
+
+    function getCategoria(p) {
+      if (p.category && CATEGORIAS.indexOf(p.category) !== -1) return p.category;
+      return inferirCategoria(p.name);
+    }
+
+    function svgFoto(nome) {
+      var txt = (nome || "Produto").replace(/[<>&"]/g, "").slice(0, 16);
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140">' +
+        '<rect width="220" height="140" rx="12" fill="#FFFFFF"/>' +
+        '<rect x="6" y="6" width="208" height="128" rx="10" fill="none" stroke="#E2E8F0" stroke-width="2"/>' +
+        '<text x="110" y="75" text-anchor="middle" fill="#0F172A" font-family="sans-serif" font-size="14" font-weight="bold">' + txt + '</text>' +
+        '</svg>';
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function onImgErr(el, nome) {
+      if (!el || el.dataset.done === "1") return;
+      el.dataset.done = "1";
+      el.src = svgFoto(nome);
+    }
+
+    function renderBanner() {
+      document.getElementById("bannerTituloView").textContent = banner.title || BANNER_EX.title;
+      document.getElementById("bannerSubView").textContent = banner.subtitle || BANNER_EX.subtitle;
+      var img = document.getElementById("bannerImgView");
+      img.dataset.done = "0";
+      img.onerror = function() {
+        if (img.dataset.done === "1") return;
+        img.dataset.done = "1";
+        img.src = svgBanner();
+      };
+      img.src = banner.imgUrl && banner.imgUrl.trim() ? banner.imgUrl.trim() : svgBanner();
+
+      var aTit = document.getElementById("admBTitulo");
+      var aSub = document.getElementById("admBSub");
+      var aUrl = document.getElementById("admBUrl");
+      if (aTit) aTit.value = banner.title || "";
+      if (aSub) aSub.value = banner.subtitle || "";
+      if (aUrl) aUrl.value = banner.imgUrl || "";
+    }
+
+    function pedirBannerFoto() {
+      if (!adminAtivo) return;
+      var inp = document.getElementById("bannerFileInput");
+      inp.value = "";
+      inp.click();
+    }
+
+    function onBannerFile(ev) {
+      if (!adminAtivo) return;
+      var file = ev.target.files[0];
+      if (!file) return;
+      lerImg(file, function(dataUrl) {
+        banner.imgUrl = dataUrl;
+        salvar();
+        renderBanner();
+      }, 1100);
+    }
+
+    function admGuardarBanner() {
+      if (!adminAtivo) return;
+      var t = document.getElementById("admBTitulo").value.trim();
+      var s = document.getElementById("admBSub").value.trim();
+      var u = document.getElementById("admBUrl").value.trim();
+      if (t) banner.title = t;
+      if (s) banner.subtitle = s;
+      banner.imgUrl = u;
+      salvar();
+      renderBanner();
+      alert("Banner guardado!");
+    }
+
+    function fmtPreco(v) {
+      return Number(v).toLocaleString("pt-PT") + "$00";
+    }
+
+    function estaAberta(loja) {
+      if (loja.manualStatus === "open") return true;
+      if (loja.manualStatus === "closed") return false;
+      var agora = new Date();
+      var min = agora.getHours() * 60 + agora.getMinutes();
+      var a = (loja.openHour || "08:00").split(":");
+      var f = (loja.closeHour || "20:00").split(":");
+      return min >= (Number(a[0]) * 60 + Number(a[1])) && min <= (Number(f[0]) * 60 + Number(f[1]));
+    }
+
+    function setDark(isDark) {
+      document.body.classList.toggle("dark", !!isDark);
+      document.getElementById("btnTema").textContent = isDark ? "Tema Branco" : "Dark Mode";
+    }
+
+    function toggleTema() {
+      var next = !document.body.classList.contains("dark");
+      setDark(next);
+      try { localStorage.setItem("pc_theme", next ? "dark" : "light"); } catch (e) {}
+    }
+
+    function salvar() {
+      try {
+        localStorage.setItem("pc_banner_v13", JSON.stringify(banner));
+        localStorage.setItem("pc_stores_v13", JSON.stringify(stores));
+        localStorage.setItem("pc_products_v13", JSON.stringify(products));
+      } catch (e) {}
+    }
+
+    function carregar() {
+      try {
+        if (localStorage.getItem("pc_theme") === "dark") setDark(true);
+        var b = JSON.parse(localStorage.getItem("pc_banner_v13"));
+        var s = JSON.parse(localStorage.getItem("pc_stores_v13"));
+        var p = JSON.parse(localStorage.getItem("pc_products_v13"));
+        if (b && typeof b === "object") banner = Object.assign({}, BANNER_EX, b);
+        if (Array.isArray(s) && s.length) stores = s;
+        if (Array.isArray(p) && p.length) products = p;
+      } catch (e) {}
+    }
+
+    function reporExemplos() {
+      if (!adminAtivo) return;
+      banner = JSON.parse(JSON.stringify(BANNER_EX));
+      stores = JSON.parse(JSON.stringify(LOJAS_EX));
+      products = JSON.parse(JSON.stringify(PRODS_EX));
+      salvar();
+      renderBanner();
+      fillLojas();
+      carregarComSkeleton();
+      renderAdmin();
+      if (lojaAtivaId !== null) renderLoja();
+    }
+
+    function selecionarCategoria(cat) {
+      categoriaAtiva = cat;
+      var btns = document.querySelectorAll("#catBar .cat-btn");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("active", btns[i].dataset.cat === cat);
+      }
+      carregarComSkeleton();
+    }
+
+    function fillLojas() {
+      var sel = document.getElementById("filtroLoja");
+      var cur = sel.value;
+      var html = '<option value="all">Todas as lojas</option>';
+      for (var i = 0; i < stores.length; i++) {
+        html += '<option value="' + stores[i].id + '">' + esc(stores[i].name) + '</option>';
+      }
+      sel.innerHTML = html;
+      sel.value = cur || "all";
+    }
+
+    function atualizarTopo() {
+      var info = document.getElementById("sessionInfo");
+      var btnVoltar = document.getElementById("btnVoltarAdmin");
+      var btnSair = document.getElementById("btnSair");
+
+      if (adminAtivo) {
+        info.textContent = "Admin Ativo";
+        btnSair.classList.remove("hidden");
+        btnVoltar.classList.toggle("hidden", secAtual === "admin");
+      } else if (lojaAtivaId !== null) {
+        var l = stores.find(function(x) { return x.id === lojaAtivaId; });
+        info.textContent = l ? l.name + " (" + l.code + ")" : "";
+        btnSair.classList.remove("hidden");
+        btnVoltar.classList.add("hidden");
+      } else {
+        info.textContent = "";
+        btnSair.classList.add("hidden");
+        btnVoltar.classList.add("hidden");
+      }
+    }
+
+    function showSection(sec) {
+      secAtual = sec;
+      document.getElementById("secVitrine").classList.toggle("hidden", sec !== "vitrine");
+      document.getElementById("secAcesso").classList.toggle("hidden", sec !== "acesso");
+      document.getElementById("secLoja").classList.toggle("hidden", sec !== "loja");
+      document.getElementById("secAdminLogin").classList.toggle("hidden", sec !== "admin-login");
+      document.getElementById("secAdmin").classList.toggle("hidden", sec !== "admin");
+
+      document.getElementById("btnVitrine").classList.toggle("active", sec === "vitrine");
+      document.getElementById("btnLoja").classList.toggle("active", sec === "acesso" || sec === "loja");
+      atualizarTopo();
+      if (sec === "vitrine") {
+        renderBanner();
+        carregarComSkeleton();
+      }
+    }
+
+    function openLoja() {
+      if (lojaAtivaId !== null) { renderLoja(); showSection("loja"); }
+      else showSection("acesso");
+    }
+
+    function openAdmin() {
+      if (adminAtivo) { renderAdmin(); showSection("admin"); }
+      else { document.getElementById("errAdmin").textContent = ""; showSection("admin-login"); }
+    }
+
+    function loginAdmin() {
+      var em = document.getElementById("admEmail").value.trim().toLowerCase();
+      var pin = document.getElementById("admPin").value.trim();
+      if (em !== ADMIN_EMAIL.toLowerCase() || pin !== ADMIN_PIN) {
+        document.getElementById("errAdmin").textContent = "E-mail ou PIN incorreto.";
+        return;
+      }
+      document.getElementById("errAdmin").textContent = "";
+      document.getElementById("admEmail").value = "";
+      document.getElementById("admPin").value = "";
+      adminAtivo = true;
+      renderAdmin();
+      showSection("admin");
+    }
+
+    document.addEventListener("keydown", function(e) {
+      if (e.ctrlKey && e.altKey && (e.key === "a" || e.key === "A" || e.code === "KeyA")) {
+        e.preventDefault();
+        openAdmin();
+      }
+      if (e.key === "Escape") fecharModal();
+    });
+
+    function mostrarSkeleton() {
+      var count = Math.max(3, Math.min(products.length, 6));
+      var html = "";
+      for (var i = 0; i < count; i++) {
+        html += '<div class="skel-card">' +
+          '<div class="skel-box skel-img"></div>' +
+          '<div class="skel-body">' +
+          '  <div class="skel-box skel-title"></div>' +
+          '  <div class="skel-box skel-price"></div>' +
+          '  <div class="skel-box skel-status"></div>' +
+          '</div></div>';
+      }
+      document.getElementById("grid").innerHTML = html;
+    }
+
+    function carregarComSkeleton() {
+      mostrarSkeleton();
+      if (skeletonTimer) clearTimeout(skeletonTimer);
+      skeletonTimer = setTimeout(renderVitrine, 320);
+    }
+
+    function renderVitrine() {
+      var q = document.getElementById("busca").value.trim().toLowerCase();
+      var lId = document.getElementById("filtroLoja").value;
+      var abSo = document.getElementById("soAbertas").checked;
+
+      var items = [];
+      for (var i = 0; i < products.length; i++) {
+        var p = products[i];
+        var loja = stores.find(function(s) { return s.id === p.storeId; });
+        if (!loja) continue;
+        items.push({ p: p, cat: getCategoria(p), loja: loja, ab: estaAberta(loja) });
+      }
+
+      if (categoriaAtiva !== "Todos") {
+        items = items.filter(function(it) { return it.cat === categoriaAtiva; });
+      }
+      if (q) {
+        items = items.filter(function(it) {
+          return it.p.name.toLowerCase().indexOf(q) !== -1 ||
+                 it.cat.toLowerCase().indexOf(q) !== -1 ||
+                 it.loja.name.toLowerCase().indexOf(q) !== -1;
+        });
+      }
+      if (lId !== "all") items = items.filter(function(it) { return String(it.loja.id) === lId; });
+      if (abSo) items = items.filter(function(it) { return it.ab; });
+
+      var menorPreco = null;
+      for (var m = 0; m < items.length; m++) {
+        var pr = Number(items[m].p.price);
+        if (menorPreco === null || pr < menorPreco) menorPreco = pr;
+      }
+
+      var grid = document.getElementById("grid");
+      if (!items.length) {
+        grid.innerHTML = '<div class="panel"><strong>Nenhum produto encontrado.</strong></div>';
+        return;
+      }
+
+      var html = "";
+      for (var k = 0; k < items.length; k++) {
+        var it = items[k];
+        var isBest = menorPreco !== null && Number(it.p.price) === menorPreco;
+        var src = it.p.imgUrl && it.p.imgUrl.trim() ? it.p.imgUrl.trim() : svgFoto(it.p.name);
+        var safeN = (it.p.name || "").replace(/'/g, "");
+
+        html += '<div class="card" onclick="abrirProduto(' + it.p.id + ')">';
+        html += '  <div class="img-wrap"><img src="' + esc(src) + '" alt="' + esc(it.p.name) + '" onload="this.dataset.done=\'1\'" onerror="onImgErr(this, \'' + safeN + '\')" /></div>';
+        html += '  <div class="card-body">';
+        if (isBest) html += '    <span class="best-tag">★ Menor Preço</span>';
+        html += '    <div class="prod-name">' + esc(it.p.name) + '</div>';
+        html += '    <div class="prod-price">' + fmtPreco(it.p.price) + '</div>';
+        html += '    <div class="store-status ' + (it.ab ? "open" : "closed") + '">' + (it.ab ? "Loja aberta" : "Loja fechada") + '</div>';
+        html += '  </div>';
+        html += '</div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function abrirProduto(prodId) {
+      var p = products.find(function(x) { return x.id === prodId; });
+      if (!p) return;
+      var loja = stores.find(function(s) { return s.id === p.storeId; }) || { name: "Loja", bairro: "Local", whatsapp: "2389911000" };
+      var ab = estaAberta(loja);
+      var cat = getCategoria(p);
+      var desc = (p.description && p.description.trim()) ? p.description.trim() : (p.name + " disponível na " + loja.name + ".");
+      var src = p.imgUrl && p.imgUrl.trim() ? p.imgUrl.trim() : svgFoto(p.name);
+      var msg = encodeURIComponent("Olá! Vi " + p.name + " por " + fmtPreco(p.price) + " na " + loja.name + ".");
+
+      document.getElementById("modalTitulo").textContent = p.name;
+      var mImg = document.getElementById("modalImg");
+      mImg.dataset.done = "0";
+      mImg.alt = p.name;
+      mImg.onerror = function() { onImgErr(mImg, p.name); };
+      mImg.src = src;
+
+      document.getElementById("modalDescricao").textContent = desc;
+      document.getElementById("modalMeta").innerHTML =
+        '<div><strong>Categoria:</strong> ' + esc(cat) + '</div>' +
+        '<div><strong>Preço:</strong> ' + fmtPreco(p.price) + '</div>' +
+        '<div><strong>Loja:</strong> ' + esc(loja.name) + ' (' + esc(loja.bairro || "Local") + ')</div>' +
+        '<div><strong>Estado:</strong> <span class="' + (ab ? "open" : "closed") + '">' + (ab ? "Loja aberta" : "Loja fechada") + '</span></div>';
+      document.getElementById("modalWpp").href = "https://wa.me/" + loja.whatsapp + "?text=" + msg;
+      document.getElementById("modalProduto").classList.remove("hidden");
+    }
+
+    function fecharModal() {
+      document.getElementById("modalProduto").classList.add("hidden");
+    }
+
+    function fecharModalBackdrop(e) {
+      if (e.target && e.target.id === "modalProduto") fecharModal();
+    }
+
+    function criarLoja() {
+      var nome = document.getElementById("lojaNome").value.trim();
+      var bairro = document.getElementById("lojaBairro").value.trim();
+      var abre = document.getElementById("lojaAbre").value || "08:00";
+      var fecha = document.getElementById("lojaFecha").value || "20:00";
+      var wpp = document.getElementById("lojaWpp").value.trim();
+      var cod = document.getElementById("lojaCod").value.trim().toUpperCase();
+      var err = document.getElementById("errCriar");
+      err.textContent = "";
+      if (!nome) { err.textContent = "Digite o nome da loja."; return; }
+      var codigo = cod || ("LOJA-" + Math.floor(1000 + Math.random() * 9000));
+      var nova = { id: Date.now(), code: codigo, name: nome, bairro: bairro || "Local", openHour: abre, closeHour: fecha, manualStatus: "auto", whatsapp: wpp || "2389911000" };
+      stores.push(nova);
+      lojaAtivaId = nova.id;
+      salvar();
+      fillLojas();
+      renderVitrine();
+      renderLoja();
+      showSection("loja");
+      alert("Loja criada! Código: " + nova.code);
+    }
+
+    function entrarLoja() {
+      var cod = document.getElementById("codEntrar").value.trim().toUpperCase();
+      var found = stores.find(function(s) { return (s.code || "").toUpperCase() === cod; });
+      if (!found) { document.getElementById("errEntrar").textContent = "Código não encontrado."; return; }
+      document.getElementById("errEntrar").textContent = "";
+      lojaAtivaId = found.id;
+      document.getElementById("codEntrar").value = "";
+      renderLoja();
+      showSection("loja");
+    }
+
+    function sair() {
+      lojaAtivaId = null;
+      adminAtivo = false;
+      showSection("vitrine");
+    }
+
+    function setEstadoLoja(id, modo) {
+      var l = stores.find(function(s) { return s.id === id; });
+      if (l) l.manualStatus = modo;
+      salvar();
+      if (lojaAtivaId !== null) renderLoja();
+      if (adminAtivo) renderAdmin();
+      renderVitrine();
+    }
+
+    function lerImg(file, cb, maxSize) {
+      var max = maxSize || 800;
+      var r = new FileReader();
+      r.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          var w = img.width, h = img.height;
+          if (w > max || h > max) {
+            if (w > h) { h = Math.round(h * max / w); w = max; }
+            else { w = Math.round(w * max / h); h = max; }
+          }
+          var c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          var ctx = c.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          cb(c.toDataURL("image/jpeg", 0.85));
+        };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    function addProduto() {
+      if (lojaAtivaId === null) return;
+      var nome = document.getElementById("pNome").value.trim();
+      var cat = document.getElementById("pCat").value || inferirCategoria(nome);
+      var preco = Number(document.getElementById("pPreco").value);
+      var desc = document.getElementById("pDesc").value.trim();
+      var url = document.getElementById("pUrl").value.trim();
+      var file = document.getElementById("pFile").files[0];
+      if (!nome || !preco) { alert("Preencha o nome e o preço."); return; }
+
+      function gravar(imgFinal) {
+        products.push({ id: Date.now(), name: nome, category: cat, description: desc, price: preco, storeId: lojaAtivaId, imgUrl: imgFinal });
+        document.getElementById("pNome").value = "";
+        document.getElementById("pPreco").value = "";
+        document.getElementById("pDesc").value = "";
+        document.getElementById("pUrl").value = "";
+        document.getElementById("pFile").value = "";
+        salvar();
+        renderLoja();
+        renderVitrine();
+      }
+
+      if (file) lerImg(file, gravar, 800);
+      else gravar(url);
+    }
+
+    function pedirFoto(id, isAdmin) {
+      alvoFotoId = id;
+      fotoPorAdmin = !!isAdmin;
+      var inp = document.getElementById("fotoRapidaInput");
+      inp.value = "";
+      inp.click();
+    }
+
+    function onFotoRapida(ev) {
+      var file = ev.target.files[0];
+      if (!file || alvoFotoId === null) return;
+      var id = alvoFotoId;
+      var isAdm = fotoPorAdmin;
+      alvoFotoId = null;
+      fotoPorAdmin = false;
+
+      lerImg(file, function(dataUrl) {
+        var p = products.find(function(x) { return x.id === id; });
+        if (p && (isAdm || p.storeId === lojaAtivaId)) {
+          p.imgUrl = dataUrl;
+          salvar();
+          if (isAdm && adminAtivo) renderAdmin();
+          if (lojaAtivaId !== null) renderLoja();
+          renderVitrine();
+        }
+      }, 800);
+    }
+
+    function remProd(id) {
+      products = products.filter(function(p) { return p.id !== id; });
+      salvar();
+      if (lojaAtivaId !== null) renderLoja();
+      if (adminAtivo) renderAdmin();
+      renderVitrine();
+    }
+
+    function renderLoja() {
+      var l = stores.find(function(s) { return s.id === lojaAtivaId; });
+      if (!l) return;
+      document.getElementById("tituloLoja").textContent = l.name + " — Código: " + l.code;
+      var ab = estaAberta(l);
+      document.getElementById("estadoLojaBox").innerHTML =
+        '<div class="row"><div><strong>Estado:</strong> <strong class="' + (ab ? "open" : "closed") + '">' + (ab ? "Loja aberta" : "Loja fechada") + '</strong> (' + l.manualStatus + ')</div>' +
+        '<div style="display:flex; gap:8px;">' +
+        '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'open\')">Abrir</button>' +
+        '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'closed\')">Fechar</button>' +
+        '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'auto\')">Auto</button>' +
+        '</div></div>';
+
+      var meus = products.filter(function(p) { return p.storeId === l.id; });
+      var html = "";
+      for (var i = 0; i < meus.length; i++) {
+        var p = meus[i];
+        html += '<div class="row"><div><strong>' + esc(p.name) + '</strong> (' + esc(getCategoria(p)) + ') — <strong>' + fmtPreco(p.price) + '</strong></div>' +
+          '<div style="display:flex; gap:8px;">' +
+          '<button type="button" class="btn-sm" onclick="pedirFoto(' + p.id + ', false)">Mudar foto</button>' +
+          '<button type="button" class="btn-sm btn-danger" onclick="remProd(' + p.id + ')">Remover</button>' +
+          '</div></div>';
+      }
+      document.getElementById("listaProdLoja").innerHTML = html || '<p style="font-weight:700;">Sem produtos.</p>';
+    }
+
+    function admSalvarProd(id) {
+      if (!adminAtivo) return;
+      var p = products.find(function(x) { return x.id === id; });
+      if (!p) return;
+      var n = document.getElementById("an_" + id).value.trim();
+      var c = document.getElementById("ac_" + id).value;
+      var pr = Number(document.getElementById("ap_" + id).value);
+      var ds = document.getElementById("ad_" + id).value.trim();
+      var ft = document.getElementById("af_" + id).value.trim();
+      if (!n || !pr) return;
+      p.name = n;
+      if (c) p.category = c;
+      p.price = pr;
+      p.description = ds;
+      p.imgUrl = ft;
+      salvar();
+      renderAdmin();
+      renderVitrine();
+    }
+
+    function renderAdmin() {
+      renderBanner();
+      var abCount = stores.filter(estaAberta).length;
+      document.getElementById("admStats").innerHTML =
+        'Lojas: <strong>' + stores.length + '</strong> • Abertas: <strong>' + abCount + '</strong> • Produtos: <strong>' + products.length + '</strong>';
+
+      var lHtml = "";
+      for (var i = 0; i < stores.length; i++) {
+        var l = stores[i];
+        lHtml += '<div class="row"><div><strong>' + esc(l.name) + '</strong> (' + esc(l.code) + ')</div>' +
+          '<div style="display:flex; gap:8px;">' +
+          '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'open\')">Abrir</button>' +
+          '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'closed\')">Fechar</button>' +
+          '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'auto\')">Auto</button>' +
+          '</div></div>';
+      }
+      document.getElementById("admLojas").innerHTML = lHtml;
+
+      var pHtml = "";
+      for (var j = 0; j < products.length; j++) {
+        var p = products[j];
+        var src = p.imgUrl && p.imgUrl.trim() ? p.imgUrl.trim() : svgFoto(p.name);
+        var safeN = (p.name || "").replace(/'/g, "");
+        var catAtual = getCategoria(p);
+        var optsCat = "";
+        for (var cIdx = 0; cIdx < CATEGORIAS.length; cIdx++) {
+          var cname = CATEGORIAS[cIdx];
+          optsCat += '<option value="' + cname + '"' + (cname === catAtual ? " selected" : "") + '>' + cname + '</option>';
+        }
+        pHtml += '<div class="admin-item">' +
+          '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">' +
+          '<div style="display:flex; align-items:center; gap:10px;"><img class="thumb" src="' + esc(src) + '" onload="this.dataset.done=\'1\'" onerror="onImgErr(this, \'' + safeN + '\')" /><strong>' + esc(p.name) + '</strong></div>' +
+          '<div style="display:flex; gap:8px;">' +
+          '<button type="button" class="btn-sm" onclick="pedirFoto(' + p.id + ', true)">Mudar foto</button>' +
+          '<button type="button" class="btn-sm" onclick="admSalvarProd(' + p.id + ')">Guardar</button>' +
+          '<button type="button" class="btn-sm btn-danger" onclick="remProd(' + p.id + ')">Remover</button>' +
+          '</div></div>' +
+          '<div class="form-grid">' +
+          '<input type="text" id="an_' + p.id + '" value="' + esc(p.name) + '" />' +
+          '<select id="ac_' + p.id + '">' + optsCat + '</select>' +
+          '<input type="number" id="ap_' + p.id + '" value="' + esc(p.price) + '" />' +
+          '<input type="text" id="ad_' + p.id + '" value="' + esc(p.description || "") + '" placeholder="Descrição" />' +
+          '<input type="text" id="af_' + p.id + '" value="' + esc(p.imgUrl || "") + '" placeholder="Link da foto" />' +
+          '</div></div>';
+      }
+      document.getElementById("admProdutos").innerHTML = pHtml;
+    }
+
+    carregar();
+    renderBanner();
+    fillLojas();
+    carregarComSkeleton();
+  </script>
+</body>
+</html>
