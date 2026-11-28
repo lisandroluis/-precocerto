@@ -145,6 +145,17 @@
       "expiryDate": "2028-01-05",
       "storeId": 1795887783212,
       "imgUrl": "https://raw.githubusercontent.com/lisandroluis/-precocerto/main/uploads/prod_1795887985495_1795887986.jpg"
+    },
+    {
+      "id": 1795888182234,
+      "name": "Ácool Gel",
+      "category": "Higiene",
+      "description": "Tira as bacterias das mão",
+      "price": 300,
+      "oldPrice": 0,
+      "expiryDate": "2029-02-09",
+      "storeId": 1795887783212,
+      "imgUrl": "https://raw.githubusercontent.com/lisandroluis/-precocerto/main/uploads/prod_1795888182234_1795888182.jpg"
     }
   ]
 }
