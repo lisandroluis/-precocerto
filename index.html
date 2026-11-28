@@ -294,7 +294,6 @@
 
     .hero-dot.active { width: 26px; background: #FDE047; }
 
-    /* Linha reta horizontal obrigatoria em qualquer ecra */
     .perks-strip {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1101,6 +1100,7 @@
   <script>
     const ADMIN_EMAIL = "lisandroluissemedo@gmail.com";
     const ADMIN_PIN = ["semedo", "moreno"].join("");
+    const STORAGE_KEY = "precocerto_estado_v6";
 
     const FRASES_SLIDE = [
       {
@@ -1199,7 +1199,30 @@
       });
     }
 
-    async function guardarNoServidor(statusMsg) {
+    function guardarLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+      } catch (_) {}
+    }
+
+    function lerLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && (Array.isArray(parsed.lojas) || Array.isArray(parsed.produtos))) {
+          return {
+            lojas: Array.isArray(parsed.lojas) ? parsed.lojas : [],
+            produtos: Array.isArray(parsed.produtos) ? parsed.produtos : [],
+            banner: parsed.banner && Object.keys(parsed.banner).length ? parsed.banner : EXEMPLOS.banner
+          };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    async function guardarEstado(statusMsg) {
+      guardarLocal();
       const msgAdm = document.getElementById("msgAdmin");
       const msgLoja = document.getElementById("msgLoja");
       try {
@@ -1209,32 +1232,16 @@
           body: JSON.stringify(estado)
         });
         if (res.ok) {
-          const texto = statusMsg || "Guardado no servidor e visível para todos.";
+          const texto = statusMsg || "Guardado neste aparelho e no servidor.";
           if (adminLogado && msgAdm) msgAdm.textContent = texto;
           if (lojaAtiva && msgLoja) msgLoja.textContent = texto;
           return true;
         }
       } catch (_) {}
-      const fallback = "Sem ligação ao servidor (/api/salvar). Verifica se o servidor está a correr.";
+      const fallback = "Guardado neste aparelho. (Servidor sem /api/salvar ativo para outros aparelhos.)";
       if (adminLogado && msgAdm) msgAdm.textContent = fallback;
       if (lojaAtiva && msgLoja) msgLoja.textContent = fallback;
       return false;
-    }
-
-    async function carregarDoServidor() {
-      try {
-        const res = await fetch("/dados.json?t=" + Date.now(), { cache: "no-store" });
-        if (res.ok) {
-          const dados = await res.json();
-          if (dados && (Array.isArray(dados.lojas) || Array.isArray(dados.produtos))) {
-            estado = {
-              lojas: Array.isArray(dados.lojas) ? dados.lojas : [],
-              produtos: Array.isArray(dados.produtos) ? dados.produtos : [],
-              banner: dados.banner && Object.keys(dados.banner).length ? dados.banner : EXEMPLOS.banner
-            };
-          }
-        }
-      } catch (_) {}
     }
 
     function aplicarSlide(index) {
@@ -1550,7 +1557,7 @@
           };
           atualizarBannerView();
           if (!tituloVal && !subVal) aplicarSlide(slideAtual);
-          await guardarNoServidor("Banner atualizado no servidor para todos.");
+          await guardarEstado("Banner atualizado e guardado.");
         }
       );
     }
@@ -1560,7 +1567,7 @@
       document.getElementById("admBUrl").value = "";
       if (document.getElementById("admBannerFile")) document.getElementById("admBannerFile").value = "";
       atualizarBannerView();
-      await guardarNoServidor("Imagem do banner removida no servidor.");
+      await guardarEstado("Imagem do banner removida.");
     }
 
     async function apagarLoja(id) {
@@ -1575,7 +1582,7 @@
       atualizarContadorLojas();
       renderVitrine();
       if (adminLogado) renderAdmin();
-      await guardarNoServidor(`Loja "${loja.nome}" apagada no servidor.`);
+      await guardarEstado(`Loja "${loja.nome}" apagada.`);
     }
 
     function admAddProduto() {
@@ -1614,7 +1621,7 @@
           document.getElementById("admPDesc").value = "";
           renderAdmin();
           renderVitrine();
-          await guardarNoServidor("Produto guardado no servidor para todos.");
+          await guardarEstado("Produto guardado.");
         }
       );
     }
@@ -1625,7 +1632,7 @@
       if (p && val > 0) {
         p.preco = val;
         renderVitrine();
-        await guardarNoServidor("Preço atualizado no servidor.");
+        await guardarEstado("Preço atualizado.");
       }
     }
 
@@ -1657,7 +1664,7 @@
           atualizarContadorLojas();
           renderLoja();
           showSection("loja");
-          await guardarNoServidor("Loja criada no servidor e visível para todos.");
+          await guardarEstado("Loja criada e guardada.");
         }
       );
     }
@@ -1685,7 +1692,7 @@
       renderLoja();
       renderVitrine();
       if (adminLogado) renderAdmin();
-      await guardarNoServidor("Estado da loja atualizado no servidor.");
+      await guardarEstado("Estado da loja atualizado.");
     }
 
     function addProduto() {
@@ -1720,7 +1727,7 @@
           if (document.getElementById("pFile")) document.getElementById("pFile").value = "";
           renderLoja();
           renderVitrine();
-          await guardarNoServidor("Produto guardado no servidor para todos.");
+          await guardarEstado("Produto guardado.");
         }
       );
     }
@@ -1748,7 +1755,7 @@
         if (lojaAtiva) renderLoja();
         itemFotoRapidaId = null;
         event.target.value = "";
-        await guardarNoServidor("Foto guardada no servidor para todos.");
+        await guardarEstado("Foto guardada.");
       });
     }
 
@@ -1760,7 +1767,7 @@
         renderVitrine();
         if (adminLogado) renderAdmin();
         if (lojaAtiva) renderLoja();
-        await guardarNoServidor("URL da foto guardada no servidor.");
+        await guardarEstado("URL da foto guardada.");
         return;
       }
       const loja = (estado.lojas || []).find((item) => String(item.id) === String(id));
@@ -1768,7 +1775,7 @@
         loja.imagem = limpo;
         if (adminLogado) renderAdmin();
         if (lojaAtiva) renderLoja();
-        await guardarNoServidor("URL da foto da loja guardada no servidor.");
+        await guardarEstado("URL da foto da loja guardada.");
       }
     }
 
@@ -1777,7 +1784,7 @@
       renderLoja();
       renderVitrine();
       if (adminLogado) renderAdmin();
-      await guardarNoServidor("Produto apagado no servidor.");
+      await guardarEstado("Produto apagado.");
     }
 
     function renderLoja() {
@@ -1876,7 +1883,7 @@
       atualizarContadorLojas();
       renderVitrine();
       if (adminLogado) renderAdmin();
-      await guardarNoServidor("Exemplos repostos no servidor.");
+      await guardarEstado("Exemplos repostos.");
     }
 
     function ligarEventos() {
@@ -1942,7 +1949,7 @@
         if (e.key === "Enter") loginAdmin();
       });
 
-      document.getElementById("btnSalvarServidor")?.addEventListener("click", () => guardarNoServidor());
+      document.getElementById("btnSalvarServidor")?.addEventListener("click", () => guardarEstado());
       document.getElementById("btnReporExemplos")?.addEventListener("click", reporExemplos);
       document.getElementById("btnGuardarBanner")?.addEventListener("click", admGuardarBanner);
       document.getElementById("btnRemoverBannerImg")?.addEventListener("click", removerBannerImg);
@@ -1954,6 +1961,7 @@
         document.getElementById("admBUrl"),
         (imagem) => {
           estado.banner = { ...(estado.banner || {}), imagem };
+          guardarLocal();
           atualizarBannerView();
         }
       );
@@ -2002,7 +2010,33 @@
 
     async function iniciar() {
       ligarEventos();
-      await carregarDoServidor();
+      const localData = lerLocal();
+      if (localData) {
+        estado = localData;
+      }
+
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        try {
+          const res = await fetch("/dados.json?t=" + Date.now(), { cache: "no-store" });
+          if (res.ok) {
+            const dados = await res.json();
+            const temDadosServidor =
+              (Array.isArray(dados.lojas) && dados.lojas.length > 0) ||
+              (Array.isArray(dados.produtos) && dados.produtos.length > 0);
+            if (temDadosServidor) {
+              estado = {
+                lojas: dados.lojas || [],
+                produtos: dados.produtos || [],
+                banner: dados.banner && Object.keys(dados.banner).length ? dados.banner : EXEMPLOS.banner
+              };
+              guardarLocal();
+            } else if (localData) {
+              await guardarEstado();
+            }
+          }
+        } catch (_) {}
+      }
+
       preencherSelectLojas();
       atualizarContadorLojas();
       atualizarBannerView();
