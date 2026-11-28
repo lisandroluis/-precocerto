@@ -112,6 +112,17 @@
       "expiryDate": "2028-01-12",
       "storeId": 3,
       "imgUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1ovhnszW4sVfvUUl-PYHtmnkodK56UqJYeDwnt55BUw&s"
+    },
+    {
+      "id": 1795887856971,
+      "name": "Café Mokamboo",
+      "category": "Mercearia",
+      "description": "Acorda com um bom café",
+      "price": 500,
+      "oldPrice": 0,
+      "expiryDate": "2029-10-26",
+      "storeId": 1795887783212,
+      "imgUrl": "https://raw.githubusercontent.com/lisandroluis/-precocerto/main/uploads/prod_1795887856971_1795887857.jpg"
     }
   ]
 }
