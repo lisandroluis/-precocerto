@@ -1,9 +1,107 @@
 {
-  "produtos": [],
-  "categorias": [
-    "Higiene",
-    "Limpeza",
-    "Promoções"
+  "banner": {
+    "title": "PreçoCerto — Produtos e Lojas",
+    "subtitle": "Encontra o menor preço e vê se a loja está aberta agora.",
+    "imgUrl": ""
+  },
+  "stores": [
+    {
+      "id": 1,
+      "code": "LOJA1",
+      "name": "Mercearia Central",
+      "bairro": "Achada Santo António",
+      "openHour": "07:30",
+      "closeHour": "21:00",
+      "manualStatus": "auto",
+      "whatsapp": "2389911001"
+    },
+    {
+      "id": 2,
+      "code": "LOJA2",
+      "name": "Mini-Mercado Esperança",
+      "bairro": "Plateau",
+      "openHour": "08:00",
+      "closeHour": "20:00",
+      "manualStatus": "auto",
+      "whatsapp": "2389911002"
+    },
+    {
+      "id": 3,
+      "code": "LOJA3",
+      "name": "Super-Bairro Terra Branca",
+      "bairro": "Terra Branca",
+      "openHour": "07:00",
+      "closeHour": "22:00",
+      "manualStatus": "auto",
+      "whatsapp": "2389911003"
+    }
   ],
-  "atualizado_em": ""
+  "products": [
+    {
+      "id": 1,
+      "name": "Sabonete Líquido Higiene",
+      "category": "Higiene",
+      "description": "Sabonete líquido suave para mãos e corpo, ajuda a manter a pele limpa no dia a dia.",
+      "price": 140,
+      "oldPrice": 170,
+      "expiryDate": "2027-08-15",
+      "storeId": 1,
+      "imgUrl": ""
+    },
+    {
+      "id": 2,
+      "name": "Detergente Multiusos Limpeza",
+      "category": "Limpeza",
+      "description": "Detergente eficaz para limpar bancadas, cozinhas e superfícies domésticas.",
+      "price": 165,
+      "oldPrice": 0,
+      "expiryDate": "2028-02-20",
+      "storeId": 2,
+      "imgUrl": ""
+    },
+    {
+      "id": 3,
+      "name": "Arroz Branco 5kg",
+      "category": "Mercearia",
+      "description": "Arroz branco de grão selecionado em saco de 5 kg, solto e ideal para refeições em família.",
+      "price": 450,
+      "oldPrice": 520,
+      "expiryDate": "2027-05-10",
+      "storeId": 1,
+      "imgUrl": ""
+    },
+    {
+      "id": 4,
+      "name": "Água Mineral 0,5L",
+      "category": "Bebidas",
+      "description": "Água mineral natural leve e refrescante em garrafa de 500 ml para levar.",
+      "price": 60,
+      "oldPrice": 0,
+      "expiryDate": "2027-11-30",
+      "storeId": 1,
+      "imgUrl": ""
+    },
+    {
+      "id": 5,
+      "name": "Desinfetante Chão Fresco",
+      "category": "Limpeza",
+      "description": "Desinfetante para pisos com perfume fresco e ação de limpeza diária.",
+      "price": 180,
+      "oldPrice": 210,
+      "expiryDate": "2027-09-01",
+      "storeId": 3,
+      "imgUrl": ""
+    },
+    {
+      "id": 6,
+      "name": "Pasta de Dentes Fresh",
+      "category": "Higiene",
+      "description": "Creme dental com proteção anticáries e sensação de frescura prolongada.",
+      "price": 95,
+      "oldPrice": 0,
+      "expiryDate": "2028-01-12",
+      "storeId": 3,
+      "imgUrl": ""
+    }
+  ]
 }
