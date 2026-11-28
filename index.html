@@ -12,12 +12,12 @@
       --surface-3: #E2E8F0;
       --ink: #0F172A;
       --muted: #475569;
-      --border: #E2E8F0;
+      --border: #CBD5E1;
       --blue: #1D4ED8;
       --blue-bright: #2563EB;
       --blue-hover: #1E40AF;
-      --orange: #F59E0B;
-      --orange-hover: #D97706;
+      --orange: #EA580C;
+      --orange-hover: #C2410C;
       --green: #16A34A;
       --admin: #7C3AED;
       --danger: #DC2626;
@@ -38,8 +38,8 @@
       --blue: #2563EB;
       --blue-bright: #3B82F6;
       --blue-hover: #1D4ED8;
-      --orange: #F59E0B;
-      --orange-hover: #D97706;
+      --orange: #EA580C;
+      --orange-hover: #C2410C;
       --green: #22C55E;
       --admin: #8B5CF6;
       --danger: #F87171;
@@ -70,10 +70,10 @@
     body {
       background: var(--bg);
       color: var(--ink);
-      font-size: 16px;
-      line-height: 1.5;
+      font-size: 17px;
+      line-height: 1.55;
       min-height: 100vh;
-      padding-bottom: 64px;
+      padding-bottom: 72px;
       overflow-x: hidden;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
@@ -84,9 +84,11 @@
 
     button {
       cursor: pointer;
-      border-radius: 10px;
-      font-weight: 700;
-      min-height: 40px;
+      border-radius: 11px;
+      font-weight: 800;
+      min-height: 46px;
+      padding: 10px 16px;
+      font-size: 1rem;
       transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
@@ -95,7 +97,7 @@
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      padding: 14px 20px;
       position: sticky;
       top: 0;
       z-index: 30;
@@ -109,7 +111,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
     }
 
     .logo-box {
@@ -119,7 +121,7 @@
     }
 
     .logo-main {
-      font-size: 1.65rem;
+      font-size: 1.7rem;
       font-weight: 900;
       color: var(--blue);
       letter-spacing: -0.03em;
@@ -131,7 +133,7 @@
     }
 
     .logo-sub {
-      font-size: 0.76rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--muted);
     }
@@ -145,6 +147,7 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 4px 6px 4px 16px;
+      min-height: 48px;
     }
 
     .top-search input {
@@ -152,18 +155,19 @@
       background: transparent;
       color: var(--ink);
       width: 100%;
-      font-size: 0.95rem;
+      font-size: 1rem;
       outline: none;
+      min-height: 38px;
     }
 
     .top-search button {
-      min-height: 36px;
-      width: 42px;
+      min-height: 38px;
       border-radius: 999px;
       border: none;
       background: var(--blue-bright);
       color: #FFFFFF;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
+      padding: 8px 16px;
       flex-shrink: 0;
     }
 
@@ -171,35 +175,23 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
-    }
-
-    .nav-link-btn {
-      background: transparent;
-      border: none;
-      color: var(--ink);
-      font-size: 0.88rem;
-      font-weight: 700;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      padding: 4px 8px;
-      min-height: auto;
-    }
-
-    .nav-link-btn:hover, .nav-link-btn.active {
-      color: var(--blue-bright);
+      gap: 10px;
     }
 
     .nav-pill-btn {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--ink);
-      padding: 8px 13px;
-      min-height: 36px;
-      font-size: 0.86rem;
+      padding: 10px 16px;
+      min-height: 44px;
+      font-size: 0.96rem;
       font-weight: 800;
+    }
+
+    .nav-pill-btn:hover, .nav-pill-btn.active {
+      background: var(--blue-bright);
+      border-color: var(--blue-bright);
+      color: #FFFFFF;
     }
 
     .nav-pill-btn.admin-btn {
@@ -210,7 +202,7 @@
 
     .container {
       max-width: 1220px;
-      margin: 20px auto;
+      margin: 22px auto;
       padding: 0 18px;
     }
 
@@ -221,18 +213,19 @@
       overflow: hidden;
       background: linear-gradient(115deg, #0F3CC9 0%, #1D4ED8 55%, #2563EB 100%);
       color: #FFFFFF;
-      padding: 34px 32px;
+      padding: 36px 32px;
+      min-height: 250px;
       display: grid;
       grid-template-columns: 1.35fr 0.85fr;
       gap: 24px;
       align-items: center;
       box-shadow: var(--shadow-soft);
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .hero-banner.has-custom-img {
       padding: 0;
-      min-height: 260px;
+      min-height: 300px;
       display: flex;
       align-items: center;
     }
@@ -251,17 +244,17 @@
       z-index: 2;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .hero-banner.has-custom-img .hero-content {
       width: 100%;
-      padding: 34px 32px;
-      background: linear-gradient(90deg, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.45) 65%, rgba(15, 23, 42, 0.15) 100%);
+      padding: 36px 32px;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.52) 65%, rgba(15, 23, 42, 0.2) 100%);
     }
 
     .hero-title {
-      font-size: 2rem;
+      font-size: 2.05rem;
       font-weight: 900;
       line-height: 1.18;
     }
@@ -271,18 +264,18 @@
     }
 
     .hero-sub {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 600;
       color: #E0E7FF;
     }
 
     .hero-search-row {
-      margin-top: 8px;
+      margin-top: 6px;
       display: flex;
       gap: 10px;
-      max-width: 500px;
+      max-width: 520px;
       background: #FFFFFF;
-      padding: 6px;
+      padding: 7px;
       border-radius: 14px;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
     }
@@ -292,7 +285,8 @@
       background: transparent;
       color: #0F172A;
       padding: 8px 12px;
-      font-size: 0.98rem;
+      font-size: 1rem;
+      min-height: 44px;
       width: 100%;
       outline: none;
     }
@@ -302,8 +296,9 @@
       color: #FFFFFF;
       border: none;
       padding: 10px 22px;
+      min-height: 44px;
       border-radius: 10px;
-      font-size: 0.98rem;
+      font-size: 1rem;
       font-weight: 800;
       white-space: nowrap;
     }
@@ -318,7 +313,7 @@
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 16px;
-      padding: 20px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -329,7 +324,7 @@
     }
 
     .hero-badge-pct {
-      font-size: 2.2rem;
+      font-size: 2.3rem;
       font-weight: 900;
       color: #FDE047;
       line-height: 1;
@@ -341,34 +336,33 @@
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 7px;
+      gap: 8px;
       z-index: 3;
     }
 
     .hero-dot {
-      width: 8px;
-      height: 8px;
+      width: 10px;
+      height: 10px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.45);
       border: none;
-      min-height: auto;
+      min-height: 10px;
       padding: 0;
     }
 
     .hero-dot.active {
-      width: 20px;
+      width: 24px;
       background: #FFFFFF;
     }
 
-    /* Faixa de benefícios abaixo do banner */
     .perks-strip {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px 20px;
+      padding: 16px 20px;
       margin-bottom: 24px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
       box-shadow: var(--shadow-soft);
     }
@@ -376,15 +370,15 @@
     .perk-item {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 0.92rem;
+      gap: 12px;
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--ink);
     }
 
     .perk-icon {
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       border-radius: 999px;
       background: rgba(37, 99, 235, 0.12);
       color: var(--blue-bright);
@@ -392,11 +386,13 @@
       align-items: center;
       justify-content: center;
       font-weight: 900;
+      font-size: 0.95rem;
       flex-shrink: 0;
     }
 
     .sec-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
@@ -404,7 +400,7 @@
     }
 
     .sec-heading {
-      font-size: 1.25rem;
+      font-size: 1.32rem;
       font-weight: 900;
       color: var(--ink);
     }
@@ -413,20 +409,19 @@
       background: transparent;
       border: none;
       color: var(--blue-bright);
-      font-size: 0.9rem;
+      font-size: 0.96rem;
       font-weight: 800;
-      min-height: auto;
-      padding: 0;
+      min-height: 40px;
+      padding: 6px 10px;
     }
 
     .sec-link:hover {
       text-decoration: underline;
     }
 
-    /* Categorias em Destaque */
     .cat-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
       gap: 12px;
       margin-bottom: 26px;
     }
@@ -435,13 +430,13 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px 8px;
+      padding: 16px 12px;
+      min-height: 54px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
       text-align: center;
-      font-size: 0.82rem;
+      font-size: 0.96rem;
       font-weight: 800;
       color: var(--ink);
       box-shadow: var(--shadow-soft);
@@ -453,21 +448,15 @@
     }
 
     .cat-card.active {
-      background: rgba(37, 99, 235, 0.08);
-      color: var(--blue-bright);
+      background: var(--blue-bright);
+      color: #FFFFFF;
     }
 
-    .cat-emoji {
-      font-size: 1.55rem;
-      line-height: 1;
-    }
-
-    /* Barra de filtros extra para lojas / abertas */
     .filter-bar {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 16px;
+      padding: 14px 16px;
       margin-bottom: 18px;
       display: flex;
       flex-wrap: wrap;
@@ -481,72 +470,71 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
-      flex: 1 1 300px;
+      gap: 14px;
+      flex: 1 1 320px;
     }
 
     .filter-left select {
-      width: auto;
-      min-width: 180px;
-      min-height: 38px;
-      padding: 6px 12px;
+      min-width: 210px;
+      min-height: 44px;
+      padding: 8px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--ink);
-      font-size: 0.9rem;
+      font-size: 0.98rem;
       font-weight: 700;
     }
 
     .check-open {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
+      gap: 10px;
+      min-height: 44px;
+      font-size: 0.98rem;
       font-weight: 800;
       cursor: pointer;
     }
 
     .check-open input {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       accent-color: var(--blue-bright);
     }
 
     .live-badge {
-      font-size: 0.88rem;
+      font-size: 0.96rem;
       font-weight: 800;
       color: var(--green);
     }
 
-    /* Os Melhores Preços + Card Poupe Mais */
     .deals-layout {
       display: grid;
-      grid-template-columns: 1fr 270px;
-      gap: 18px;
+      grid-template-columns: 1fr 290px;
+      gap: 20px;
       align-items: start;
     }
 
     @media (max-width: 960px) {
       .deals-layout { grid-template-columns: 1fr; }
-      .hero-banner { grid-template-columns: 1fr; padding: 24px 20px; }
+      .hero-banner { grid-template-columns: 1fr; padding: 26px 20px; }
     }
 
     .products-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
     }
 
     .prod-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       box-shadow: var(--shadow-soft);
       animation: cardEnter 0.3s ease both;
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
@@ -559,13 +547,13 @@
     }
 
     .prod-img-wrap {
-      height: 135px;
+      height: 155px;
       background: var(--surface-2);
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px;
+      padding: 12px;
       cursor: pointer;
       overflow: hidden;
     }
@@ -577,36 +565,36 @@
     }
 
     .prod-title {
-      font-size: 0.98rem;
+      font-size: 1.08rem;
       font-weight: 800;
       color: var(--ink);
       cursor: pointer;
     }
 
     .prod-price {
-      font-size: 1.2rem;
+      font-size: 1.32rem;
       font-weight: 900;
-      color: var(--ink);
+      color: var(--blue-bright);
     }
 
     .prod-store {
-      font-size: 0.82rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--muted);
     }
 
-    .prod-status.open { color: var(--green); font-size: 0.8rem; font-weight: 800; }
-    .prod-status.closed { color: var(--danger); font-size: 0.8rem; font-weight: 800; }
+    .prod-status.open { color: var(--green); font-size: 0.9rem; font-weight: 800; }
+    .prod-status.closed { color: var(--danger); font-size: 0.9rem; font-weight: 800; }
 
     .btn-details {
       width: 100%;
       background: var(--orange);
       color: #FFFFFF;
       border: none;
-      border-radius: 9px;
-      padding: 8px 12px;
-      min-height: 38px;
-      font-size: 0.9rem;
+      border-radius: 10px;
+      padding: 11px 14px;
+      min-height: 46px;
+      font-size: 0.98rem;
       font-weight: 800;
     }
 
@@ -618,29 +606,30 @@
       background: linear-gradient(155deg, #1E40AF 0%, #2563EB 100%);
       color: #FFFFFF;
       border-radius: 18px;
-      padding: 20px 18px;
+      padding: 22px 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       box-shadow: var(--shadow-soft);
     }
 
     .promo-box h3 {
-      font-size: 1.45rem;
+      font-size: 1.5rem;
       font-weight: 900;
       line-height: 1.15;
     }
 
     .promo-box p {
-      font-size: 0.9rem;
+      font-size: 0.96rem;
       color: #DBEAFE;
     }
 
     .promo-box input {
       border: none;
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-height: 46px;
+      font-size: 0.98rem;
       color: #0F172A;
       background: #FFFFFF;
       width: 100%;
@@ -650,10 +639,10 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .skel-box {
@@ -663,7 +652,6 @@
       border-radius: 8px;
     }
 
-    /* Painéis de Loja e Admin */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -674,32 +662,32 @@
     }
 
     .panel h2 {
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       font-weight: 900;
       margin-bottom: 14px;
     }
 
     .two-cols {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 18px;
     }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
     }
 
     .field {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 14px;
     }
 
     .field label {
-      font-size: 0.92rem;
+      font-size: 0.96rem;
       font-weight: 800;
     }
 
@@ -708,9 +696,9 @@
       background: var(--surface-2);
       color: var(--ink);
       border-radius: 10px;
-      padding: 10px 12px;
-      min-height: 42px;
-      font-size: 0.95rem;
+      padding: 11px 14px;
+      min-height: 46px;
+      font-size: 1rem;
       width: 100%;
     }
 
@@ -718,10 +706,10 @@
       background: var(--blue-bright);
       color: #FFFFFF;
       border: none;
-      padding: 10px 18px;
-      min-height: 42px;
+      padding: 11px 20px;
+      min-height: 46px;
       border-radius: 10px;
-      font-size: 0.95rem;
+      font-size: 1rem;
       font-weight: 800;
     }
 
@@ -731,9 +719,9 @@
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--ink);
-      padding: 7px 12px;
-      min-height: 36px;
-      font-size: 0.88rem;
+      padding: 9px 14px;
+      min-height: 42px;
+      font-size: 0.94rem;
       font-weight: 800;
     }
 
@@ -748,16 +736,16 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 0;
+      gap: 12px;
+      padding: 14px 0;
       border-bottom: 1px solid var(--border);
     }
 
     .row:last-child { border-bottom: none; }
 
     .thumb {
-      width: 54px;
-      height: 54px;
+      width: 62px;
+      height: 62px;
       object-fit: contain;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -765,7 +753,6 @@
       padding: 4px;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -782,11 +769,11 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      max-width: 520px;
+      max-width: 540px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
-      padding: 22px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -800,7 +787,7 @@
     }
 
     .modal-img-box {
-      height: 190px;
+      height: 205px;
       background: var(--surface-2);
       border-radius: 12px;
       display: flex;
@@ -822,13 +809,30 @@
       background: var(--green);
       color: #FFFFFF;
       font-weight: 800;
-      padding: 11px 16px;
+      padding: 13px 16px;
+      min-height: 48px;
       border-radius: 10px;
     }
 
-    .err { color: var(--danger); font-size: 0.92rem; font-weight: 800; margin-top: 8px; }
-    .ok-msg { color: var(--green); font-size: 0.92rem; font-weight: 800; margin-top: 8px; }
+    .err { color: var(--danger); font-size: 0.96rem; font-weight: 800; margin-top: 8px; }
+    .ok-msg { color: var(--green); font-size: 0.96rem; font-weight: 800; margin-top: 8px; }
     .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      header { padding: 12px 14px; }
+      .logo-main { font-size: 1.5rem; }
+      .top-search { flex: 1 1 100%; max-width: 100%; }
+      .top-nav { width: 100%; justify-content: space-between; }
+      .nav-pill-btn { flex: 1 1 auto; text-align: center; }
+      .container { margin: 16px auto; padding: 0 14px; }
+      .hero-banner { min-height: 210px; }
+      .hero-title { font-size: 1.55rem; }
+      .hero-search-row { flex-direction: column; padding: 10px; }
+      .cat-grid { grid-template-columns: repeat(2, 1fr); }
+      .products-grid { grid-template-columns: 1fr; }
+      .prod-img-wrap { height: 185px; }
+      .panel { padding: 18px; }
+    }
   </style>
 </head>
 <body>
@@ -841,21 +845,14 @@
 
       <div class="top-search">
         <input type="text" id="buscaTopo" placeholder="Pesquise um produto ou uma loja..." oninput="sincronizarBusca(this.value)" />
-        <button type="button" onclick="carregarComSkeleton()">🔍</button>
+        <button type="button" onclick="carregarComSkeleton()">Buscar</button>
       </div>
 
       <div class="top-nav">
-        <button type="button" class="nav-link-btn active" id="navInicio" onclick="showSection('vitrine')">
-          <span>🏠</span><span>Início</span>
-        </button>
-        <button type="button" class="nav-link-btn" id="navComparar" onclick="focarComparacao()">
-          <span>⚖️</span><span>Comparar</span>
-        </button>
-        <button type="button" class="nav-link-btn" id="navLoja" onclick="openLoja()">
-          <span>🏪</span><span>Minha Loja</span>
-        </button>
-        <button type="button" class="nav-pill-btn" id="btnTema" onclick="toggleTema()">🌙 Escuro</button>
-        <button type="button" class="nav-pill-btn admin-btn" id="btnAcessoAdmin" onclick="openAdmin()">Admin</button>
+        <button type="button" class="nav-pill-btn active" id="navInicio" onclick="showSection('vitrine')">Início</button>
+        <button type="button" class="nav-pill-btn" id="navComparar" onclick="focarComparacao()">Comparar</button>
+        <button type="button" class="nav-pill-btn" id="navLoja" onclick="openLoja()">Minha Loja</button>
+        <button type="button" class="nav-pill-btn" id="btnTema" onclick="toggleTema()">Modo Escuro</button>
         <button type="button" class="nav-pill-btn admin-btn hidden" id="btnVoltarAdmin" onclick="openAdmin()">Voltar ao Admin</button>
         <button type="button" class="nav-pill-btn hidden" id="btnSair" onclick="sair()">Sair</button>
       </div>
@@ -868,21 +865,21 @@
   <div class="modal-backdrop hidden" id="modalProduto" onclick="fecharModalBackdrop(event)">
     <div class="modal-card">
       <div class="modal-top">
-        <h3 id="modalTitulo" style="font-size:1.35rem; font-weight:900;"></h3>
+        <h3 id="modalTitulo" style="font-size:1.38rem; font-weight:900;"></h3>
         <button type="button" class="btn-sm" onclick="fecharModal()">Fechar</button>
       </div>
       <div class="modal-img-box">
         <img id="modalImg" src="" alt="" />
       </div>
       <p id="modalDescricao" style="font-weight:600;"></p>
-      <div id="modalMeta" style="display:flex; flex-direction:column; gap:5px; font-size:0.95rem;"></div>
+      <div id="modalMeta" style="display:flex; flex-direction:column; gap:6px; font-size:0.98rem;"></div>
       <a class="wpp-btn" id="modalWpp" href="#" target="_blank" rel="noopener">Contactar no WhatsApp</a>
     </div>
   </div>
 
   <main class="container">
     <section id="secVitrine">
-      <!-- 1. Banner principal logo no topo -->
+      <!-- Banner principal logo no topo -->
       <div class="hero-banner" id="heroBanner">
         <img id="bannerImgView" class="hero-custom-bg hidden" src="" alt="Banner" />
         <div class="hero-content">
@@ -895,8 +892,8 @@
         </div>
         <div class="hero-art" id="bannerArtBox">
           <div class="hero-badge-pct">%</div>
-          <div style="font-weight:900; font-size:1.05rem;">PreçoCerto</div>
-          <div style="font-size:0.85rem; color:#E0E7FF;">Preços claros e lojas perto de ti</div>
+          <div style="font-weight:900; font-size:1.1rem;">PreçoCerto</div>
+          <div style="font-size:0.92rem; color:#E0E7FF;">Preços claros e lojas perto de ti</div>
         </div>
         <div class="hero-dots">
           <button type="button" class="hero-dot active" onclick="selecionarGancho('ofertas')"></button>
@@ -905,32 +902,29 @@
         </div>
       </div>
 
-      <!-- 2. Faixa de vantagens -->
       <div class="perks-strip">
-        <div class="perk-item"><span class="perk-icon">✓</span><span>Preços atualizados em tempo real</span></div>
-        <div class="perk-item"><span class="perk-icon">⚖</span><span>Compare entre várias lojas</span></div>
-        <div class="perk-item"><span class="perk-icon">⚡</span><span>Economize de verdade</span></div>
-        <div class="perk-item"><span class="perk-icon">👍</span><span>Compra mais inteligente</span></div>
+        <div class="perk-item"><span class="perk-icon">01</span><span>Preços atualizados em tempo real</span></div>
+        <div class="perk-item"><span class="perk-icon">02</span><span>Compare entre várias lojas</span></div>
+        <div class="perk-item"><span class="perk-icon">03</span><span>Economize de verdade</span></div>
+        <div class="perk-item"><span class="perk-icon">04</span><span>Compra mais inteligente</span></div>
       </div>
 
-      <!-- 3. Categorias em Destaque -->
       <div class="sec-head">
         <h2 class="sec-heading">Categorias em Destaque</h2>
-        <button type="button" class="sec-link" onclick="selecionarCategoria('Todos')">Ver todas as categorias →</button>
+        <button type="button" class="sec-link" onclick="selecionarCategoria('Todos')">Ver todas as categorias</button>
       </div>
 
       <div class="cat-grid" id="catGrid">
-        <button type="button" class="cat-card active" data-cat="Todos" onclick="selecionarCategoria('Todos')"><span class="cat-emoji">🛒</span><span>Todos</span></button>
-        <button type="button" class="cat-card" data-cat="Descontos" onclick="selecionarCategoria('Descontos')"><span class="cat-emoji">🏷️</span><span>Descontos</span></button>
-        <button type="button" class="cat-card" data-cat="Validade" onclick="selecionarCategoria('Validade')"><span class="cat-emoji">⏳</span><span>Validade</span></button>
-        <button type="button" class="cat-card" data-cat="Higiene" onclick="selecionarCategoria('Higiene')"><span class="cat-emoji">🧴</span><span>Higiene</span></button>
-        <button type="button" class="cat-card" data-cat="Limpeza" onclick="selecionarCategoria('Limpeza')"><span class="cat-emoji">🧹</span><span>Limpeza</span></button>
-        <button type="button" class="cat-card" data-cat="Mercearia" onclick="selecionarCategoria('Mercearia')"><span class="cat-emoji">🌾</span><span>Mercearia</span></button>
-        <button type="button" class="cat-card" data-cat="Bebidas" onclick="selecionarCategoria('Bebidas')"><span class="cat-emoji">🥤</span><span>Bebidas</span></button>
-        <button type="button" class="cat-card" data-cat="Outros" onclick="selecionarCategoria('Outros')"><span class="cat-emoji">📦</span><span>Outros</span></button>
+        <button type="button" class="cat-card active" data-cat="Todos" onclick="selecionarCategoria('Todos')">Todos</button>
+        <button type="button" class="cat-card" data-cat="Descontos" onclick="selecionarCategoria('Descontos')">Descontos</button>
+        <button type="button" class="cat-card" data-cat="Validade" onclick="selecionarCategoria('Validade')">Validade</button>
+        <button type="button" class="cat-card" data-cat="Higiene" onclick="selecionarCategoria('Higiene')">Higiene</button>
+        <button type="button" class="cat-card" data-cat="Limpeza" onclick="selecionarCategoria('Limpeza')">Limpeza</button>
+        <button type="button" class="cat-card" data-cat="Mercearia" onclick="selecionarCategoria('Mercearia')">Mercearia</button>
+        <button type="button" class="cat-card" data-cat="Bebidas" onclick="selecionarCategoria('Bebidas')">Bebidas</button>
+        <button type="button" class="cat-card" data-cat="Outros" onclick="selecionarCategoria('Outros')">Outros</button>
       </div>
 
-      <!-- Barra de filtro por loja / estado -->
       <div class="filter-bar">
         <div class="filter-left">
           <select id="filtroLoja" onchange="carregarComSkeleton()">
@@ -944,10 +938,9 @@
         <div class="live-badge" id="lojasAbertasContador">0 lojas abertas agora</div>
       </div>
 
-      <!-- 4. Os Melhores Preços + Card Poupe Mais -->
       <div class="sec-head">
-        <h2 class="sec-heading">🔥 Os Melhores Preços</h2>
-        <button type="button" class="sec-link" onclick="selecionarGancho('baratos')">Ver mais produtos →</button>
+        <h2 class="sec-heading">Os Melhores Preços</h2>
+        <button type="button" class="sec-link" onclick="selecionarGancho('baratos')">Ver mais produtos</button>
       </div>
 
       <div class="deals-layout">
@@ -958,7 +951,7 @@
           <p>Receba as melhores ofertas e novidades.</p>
           <input type="email" id="subEmail" placeholder="O seu email..." />
           <button type="button" class="btn-orange" onclick="subscreverOfertas()">Subscrever</button>
-          <div id="msgSub" style="font-size:0.84rem; font-weight:700; color:#FEF08A;"></div>
+          <div id="msgSub" style="font-size:0.9rem; font-weight:700; color:#FEF08A;"></div>
         </aside>
       </div>
     </section>
@@ -1068,7 +1061,7 @@
     </section>
 
     <section id="secAdminLogin" class="hidden">
-      <div class="panel" style="max-width:440px; margin:0 auto;">
+      <div class="panel" style="max-width:460px; margin:0 auto;">
         <h2>Acesso Admin</h2>
         <div class="field">
           <label for="admEmail">E-mail</label>
@@ -1085,9 +1078,9 @@
 
     <section id="secAdmin" class="hidden">
       <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <h2 style="margin:0;">Painel do Administrador</h2>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="button" class="btn-blue" onclick="persistirEstado()">Guardar no Servidor</button>
             <button type="button" class="btn-sm" onclick="reporExemplos()">Repor exemplos</button>
           </div>
@@ -1108,13 +1101,13 @@
             <input type="text" id="admBSub" />
           </div>
           <div class="field">
-            <label for="admBUrl">Link da imagem do banner</label>
+            <label for="admBUrl">Link ou imagem do banner</label>
             <input type="text" id="admBUrl" placeholder="https://... ou /uploads/banner.jpg" />
           </div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn-blue" onclick="admGuardarBanner()">Guardar Banner</button>
-          <button type="button" class="btn-sm" onclick="pedirBannerFoto()">Mudar imagem do banner</button>
+          <button type="button" class="btn-sm" onclick="pedirBannerFoto()">Escolher imagem do dispositivo</button>
         </div>
       </div>
 
@@ -1176,7 +1169,7 @@
   </main>
 
   <script>
-    const ADMIN_EMAIL = "lisandroluissemedo@gmail.com";
+    const ADMIN_EMAIL = "lisandroluissemedo@gmail.com";[cite: 1]
     const ADMIN_PIN = "semedo moreno";
 
     const EXEMPLOS = {
@@ -1210,7 +1203,7 @@
       document.body.classList.toggle("dark");
       const btn = document.getElementById("btnTema");
       if (btn) {
-        btn.textContent = document.body.classList.contains("dark") ? "☀️ Claro" : "🌙 Escuro";
+        btn.textContent = document.body.classList.contains("dark") ? "Modo Claro" : "Modo Escuro";
       }
     }
 
@@ -1266,7 +1259,6 @@
 
       adminLogado = true;
       if (err) err.textContent = "";
-      document.getElementById("btnAcessoAdmin")?.classList.add("hidden");
       document.getElementById("btnVoltarAdmin")?.classList.remove("hidden");
       document.getElementById("btnSair")?.classList.remove("hidden");
       renderAdmin();
@@ -1276,7 +1268,6 @@
     function sair() {
       adminLogado = false;
       lojaAtiva = null;
-      document.getElementById("btnAcessoAdmin")?.classList.remove("hidden");
       document.getElementById("btnVoltarAdmin")?.classList.add("hidden");
       document.getElementById("btnSair")?.classList.add("hidden");
       showSection("vitrine");
@@ -1309,10 +1300,10 @@
       if (!grid) return;
       grid.innerHTML = Array.from({ length: 4 }, () => `
         <div class="skel-card">
-          <div class="skel-box" style="height:130px;"></div>
-          <div class="skel-box" style="height:20px; width:75%;"></div>
-          <div class="skel-box" style="height:24px; width:45%;"></div>
-          <div class="skel-box" style="height:36px;"></div>
+          <div class="skel-box" style="height:140px;"></div>
+          <div class="skel-box" style="height:22px; width:75%;"></div>
+          <div class="skel-box" style="height:26px; width:45%;"></div>
+          <div class="skel-box" style="height:42px;"></div>
         </div>
       `).join("");
       setTimeout(renderVitrine, 150);
@@ -1387,7 +1378,7 @@
               <div class="prod-store">${p.loja || lojaObj?.nome || "Loja"}</div>
               <div class="prod-status ${aberta ? "open" : "closed"}">${aberta ? "Aberta agora" : "Fechada"}</div>
             </div>
-            <button type="button" class="btn-details" onclick="abrirDetalhe('${p.id || ""}')">Ver Detalhes →</button>
+            <button type="button" class="btn-details" onclick="abrirDetalhe('${p.id || ""}')">Ver Detalhes</button>
           </article>
         `;
       }).join("");
@@ -1434,7 +1425,7 @@
         if (msg) msg.textContent = "Introduz um e-mail válido.";
         return;
       }
-      if (msg) msg.textContent = "Subscrição registada!";
+      if (msg) msg.textContent = "Subscrição registada.";
       document.getElementById("subEmail").value = "";
     }
 
@@ -1670,7 +1661,7 @@
             ${p.imagem ? `<img class="thumb" src="${p.imagem}" alt="${p.nome}" />` : ""}
             <div>
               <strong>${p.nome}</strong> — <span style="color:var(--blue-bright); font-weight:900;">${p.preco}$00</span>
-              <div style="font-size:0.85rem; color:var(--muted);">${p.categoria || ""}</div>
+              <div style="font-size:0.9rem; color:var(--muted);">${p.categoria || ""}</div>
             </div>
           </div>
           <div style="display:flex; gap:8px;">
@@ -1704,11 +1695,11 @@
             ${p.imagem ? `<img class="thumb" src="${p.imagem}" alt="${p.nome}" />` : ""}
             <div>
               <strong>${p.nome}</strong> (${p.loja || "Loja"})
-              <div style="font-size:0.85rem; color:var(--muted);">${p.categoria || "Outros"}</div>
+              <div style="font-size:0.9rem; color:var(--muted);">${p.categoria || "Outros"}</div>
             </div>
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <input type="number" style="width:100px; min-height:36px; padding:6px 10px;" value="${p.preco || 0}" onchange="editarPrecoAdmin('${p.id}', this.value)" />
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <input type="number" style="width:110px; min-height:42px; padding:8px 10px;" value="${p.preco || 0}" onchange="editarPrecoAdmin('${p.id}', this.value)" />
             <button type="button" class="btn-sm" onclick="pedirFotoRapida('${p.id}')">Foto</button>
             <button type="button" class="btn-sm btn-danger" onclick="apagarProduto('${p.id}')">Apagar</button>
           </div>
@@ -1742,18 +1733,10 @@
       document.getElementById("msgAdmin").textContent = "Exemplos repostos.";
     }
 
-    let bufferTeclasAdmin = "";
+    /* Modo Admin exclusivo por Ctrl + Alt + A */
     document.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+      if (e.ctrlKey && e.altKey && !e.shiftKey && !e.metaKey && e.key.toLowerCase() === "a") {
         e.preventDefault();
-        openAdmin();
-        return;
-      }
-      const tag = document.activeElement?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      bufferTeclasAdmin = (bufferTeclasAdmin + e.key.toLowerCase()).slice(-5);
-      if (bufferTeclasAdmin === "admin") {
-        bufferTeclasAdmin = "";
         openAdmin();
       }
     });
