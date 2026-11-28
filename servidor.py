@@ -1,152 +1,125 @@
-import base64
-import json
 import os
-import time
-import urllib.error
+import json
+import base64
 import urllib.request
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-
-PORT = int(os.environ.get("PORT", "8000"))
-DADOS_PATH = "dados.json"
+import urllib.error
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
-GITHUB_REPO = os.environ.get("GITHUB_REPO", "").strip()  # ex: "Lisandro/precocerto"
+GITHUB_REPO_RAW = os.environ.get("GITHUB_REPO", "").strip()
+GITHUB_OWNER = os.environ.get("GITHUB_OWNER", "").strip()
 GITHUB_BRANCH = os.environ.get("GITHUB_BRANCH", "main").strip()
+GITHUB_PATH = "dados.json"
+
+# Aceita tanto GITHUB_REPO="lisandroluis/-precocerto" como GITHUB_OWNER + GITHUB_REPO separados
+if "/" in GITHUB_REPO_RAW:
+    REPO_FULL = GITHUB_REPO_RAW
+elif GITHUB_OWNER and GITHUB_REPO_RAW:
+    REPO_FULL = f"{GITHUB_OWNER}/{GITHUB_REPO_RAW}"
+else:
+    REPO_FULL = GITHUB_REPO_RAW
 
 
-def ler_dados_locais():
-    if os.path.exists(DADOS_PATH):
-        with open(DADOS_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {"banner": {}, "stores": [], "products": []}
-
-
-def escrever_dados_locais(dados):
-    with open(DADOS_PATH, "w", encoding="utf-8") as f:
-        json.dump(dados, f, ensure_ascii=False, indent=2)
-
-
-def github_api_request(method, path, payload=None):
-    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{path}"
-    if method == "GET":
-        url += f"?ref={GITHUB_BRANCH}"
-
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "PrecoCerto-Server",
-    }
-    if GITHUB_TOKEN:
-        headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
-
-    data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    if data is not None:
-        headers["Content-Type"] = "application/json"
-
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        if e.code == 404 and method == "GET":
-            return None
-        corpo = e.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Erro GitHub API ({e.code}): {corpo}")
-
-
-def github_put_file(path, raw_bytes, mensagem):
-    if not GITHUB_TOKEN or not GITHUB_REPO:
+def salvar_no_github(conteudo_json_str):
+    if not GITHUB_TOKEN or not REPO_FULL:
+        print("AVISO: GITHUB_TOKEN ou GITHUB_REPO em falta no Render.")
         return False
 
-    atual = github_api_request("GET", path)
-    sha = atual.get("sha") if isinstance(atual, dict) else None
+    api_url = f"https://api.github.com/repos/{REPO_FULL}/contents/{GITHUB_PATH}"
+    headers = {
+        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "PrecoCerto-Render"
+    }
+
+    sha = None
+    try:
+        req_get = urllib.request.Request(f"{api_url}?ref={GITHUB_BRANCH}", headers=headers)
+        with urllib.request.urlopen(req_get, timeout=15) as resp:
+            info = json.loads(resp.read().decode("utf-8"))
+            sha = info.get("sha")
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            print("Erro GET GitHub:", e.code, e.read().decode("utf-8", errors="ignore"))
+            return False
+    except Exception as e:
+        print("Erro GET GitHub:", e)
+        return False
 
     payload = {
-        "message": mensagem,
-        "content": base64.b64encode(raw_bytes).decode("ascii"),
-        "branch": GITHUB_BRANCH,
+        "message": "Atualizar dados PrecoCerto via Render",
+        "content": base64.b64encode(conteudo_json_str.encode("utf-8")).decode("ascii"),
+        "branch": GITHUB_BRANCH
     }
     if sha:
         payload["sha"] = sha
 
-    github_api_request("PUT", path, payload)
-    return True
+    try:
+        data_bytes = json.dumps(payload).encode("utf-8")
+        req_put = urllib.request.Request(api_url, data=data_bytes, headers={**headers, "Content-Type": "application/json"}, method="PUT")
+        with urllib.request.urlopen(req_put, timeout=20) as resp:
+            return resp.status in (200, 201)
+    except urllib.error.HTTPError as e:
+        print("Erro PUT GitHub:", e.code, e.read().decode("utf-8", errors="ignore"))
+        return False
+    except Exception as e:
+        print("Erro PUT GitHub:", e)
+        return False
 
 
-def processar_imagens_base64(dados):
-    """Converte imagens data:image/... em ficheiros uploads/... no GitHub e guarda o link em imgUrl."""
-    produtos = dados.get("products", [])
-    for prod in produtos:
-        img = (prod.get("imgUrl") or "").strip()
-        if img.startswith("data:image/") and ";base64," in img:
-            cabecalho, b64_dados = img.split(";base64,", 1)
-            ext = "jpg"
-            if "png" in cabecalho:
-                ext = "png"
-            elif "webp" in cabecalho:
-                ext = "webp"
-
-            raw_bytes = base64.b64decode(b64_dados)
-            nome_arq = f"prod_{prod.get('id', int(time.time() * 1000))}_{int(time.time())}.{ext}"
-            caminho_repo = f"uploads/{nome_arq}"
-
-            os.makedirs("uploads", exist_ok=True)
-            with open(caminho_repo, "wb") as img_f:
-                img_f.write(raw_bytes)
-
-            if GITHUB_TOKEN and GITHUB_REPO:
-                github_put_file(caminho_repo, raw_bytes, f"Adiciona imagem {nome_arq}")
-                prod["imgUrl"] = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{GITHUB_BRANCH}/{caminho_repo}"
-            else:
-                prod["imgUrl"] = f"/{caminho_repo}"
-
-    return dados
+def carregar_do_github_para_local():
+    if not GITHUB_TOKEN or not REPO_FULL:
+        return
+    api_url = f"https://api.github.com/repos/{REPO_FULL}/contents/{GITHUB_PATH}?ref={GITHUB_BRANCH}"
+    headers = {
+        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "PrecoCerto-Render"
+    }
+    try:
+        req = urllib.request.Request(api_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            info = json.loads(resp.read().decode("utf-8"))
+            conteudo = base64.b64decode(info["content"]).decode("utf-8")
+            with open(GITHUB_PATH, "w", encoding="utf-8") as f:
+                f.write(conteudo)
+            print("dados.json sincronizado do GitHub com sucesso.")
+    except Exception as e:
+        print("Aviso ao carregar dados.json inicial do GitHub:", e)
 
 
 class Handler(SimpleHTTPRequestHandler):
-    def do_GET(self):
-        if self.path.split("?")[0] == "/api/dados":
-            dados = ler_dados_locais()
-            corpo = json.dumps(dados, ensure_ascii=False).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(corpo)))
-            self.end_headers()
-            self.wfile.write(corpo)
-            return
-        super().do_GET()
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        super().end_headers()
 
     def do_POST(self):
-        if self.path.split("?")[0] == "/api/dados":
-            tamanho = int(self.headers.get("Content-Length", "0"))
-            bruto = self.rfile.read(tamanho)
+        if self.path == "/api/salvar":
+            length = int(self.headers.get("Content-Length", 0))
+            raw = self.rfile.read(length).decode("utf-8")
             try:
-                dados = json.loads(bruto.decode("utf-8"))
-                dados = processar_imagens_base64(dados)
-                escrever_dados_locais(dados)
-
-                if GITHUB_TOKEN and GITHUB_REPO:
-                    conteudo_json = json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8")
-                    github_put_file(DADOS_PATH, conteudo_json, "Atualiza dados.json via PreçoCerto")
-
-                corpo = json.dumps(dados, ensure_ascii=False).encode("utf-8")
+                dados = json.loads(raw)
+                formatado = json.dumps(dados, ensure_ascii=False, indent=2)
+                with open(GITHUB_PATH, "w", encoding="utf-8") as f:
+                    f.write(formatado)
+                ok_gh = salvar_no_github(formatado)
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
-                self.send_header("Content-Length", str(len(corpo)))
                 self.end_headers()
-                self.wfile.write(corpo)
+                self.wfile.write(json.dumps({"ok": True, "github": ok_gh}).encode("utf-8"))
             except Exception as e:
-                erro = json.dumps({"erro": str(e)}, ensure_ascii=False).encode("utf-8")
                 self.send_response(500)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
-                self.send_header("Content-Length", str(len(erro)))
                 self.end_headers()
-                self.wfile.write(erro)
-            return
-
-        self.send_response(404)
-        self.end_headers()
+                self.wfile.write(json.dumps({"ok": False, "erro": str(e)}).encode("utf-8"))
+        else:
+            self.send_response(404)
+            self.end_headers()
 
 
 if __name__ == "__main__":
-    print(f"Servidor a correr em http://0.0.0.0:{PORT}")
-    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+    carregar_do_github_para_local()
+    port = int(os.environ.get("PORT", 8000))
+    server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    print(f"Servidor PrecoCerto a correr na porta {port}")
+    server.serve_forever()
