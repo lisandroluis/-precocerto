@@ -18,6 +18,7 @@
       --green: #16A34A;
       --admin: #7C3AED;
       --danger: #DC2626;
+      --warn: #D97706;
       --discount: #EA580C;
       --skel-a: #E2E8F0;
       --skel-b: #F8FAFC;
@@ -38,6 +39,7 @@
       --green: #22C55E;
       --admin: #8B5CF6;
       --danger: #F87171;
+      --warn: #FBBF24;
       --discount: #FB923C;
       --skel-a: #1E293B;
       --skel-b: #334155;
@@ -389,9 +391,10 @@
 
     .cat-todos { --cat-color: #2563EB; --cat-soft: rgba(37, 99, 235, 0.1); }
     .cat-descontos { --cat-color: #EA580C; --cat-soft: rgba(234, 88, 12, 0.12); }
+    .cat-validade { --cat-color: #D97706; --cat-soft: rgba(217, 119, 6, 0.12); }
     .cat-higiene { --cat-color: #0891B2; --cat-soft: rgba(8, 145, 178, 0.1); }
     .cat-limpeza { --cat-color: #16A34A; --cat-soft: rgba(22, 163, 74, 0.1); }
-    .cat-mercearia { --cat-color: #D97706; --cat-soft: rgba(217, 119, 6, 0.1); }
+    .cat-mercearia { --cat-color: #B45309; --cat-soft: rgba(180, 83, 9, 0.1); }
     .cat-bebidas { --cat-color: #7C3AED; --cat-soft: rgba(124, 58, 237, 0.1); }
     .cat-outros { --cat-color: #DB2777; --cat-soft: rgba(219, 39, 119, 0.1); }
 
@@ -606,6 +609,20 @@
       background: rgba(22, 163, 74, 0.1);
       padding: 7px 11px;
       border-radius: 8px;
+    }
+
+    .val-info {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .val-info.soon {
+      color: var(--warn);
+    }
+
+    .val-info.expired {
+      color: var(--danger);
     }
 
     .store-status {
@@ -892,6 +909,7 @@
       <div class="cat-bar" id="catBar">
         <button type="button" class="cat-btn cat-todos active" data-cat="Todos" onclick="selecionarCategoria('Todos')">Todos</button>
         <button type="button" class="cat-btn cat-descontos" data-cat="Descontos" onclick="selecionarCategoria('Descontos')">Produtos com descontos</button>
+        <button type="button" class="cat-btn cat-validade" data-cat="Validade" onclick="selecionarCategoria('Validade')">Produtos perto a passar de validade</button>
         <button type="button" class="cat-btn cat-higiene" data-cat="Higiene" onclick="selecionarCategoria('Higiene')">Higiene</button>
         <button type="button" class="cat-btn cat-limpeza" data-cat="Limpeza" onclick="selecionarCategoria('Limpeza')">Limpeza</button>
         <button type="button" class="cat-btn cat-mercearia" data-cat="Mercearia" onclick="selecionarCategoria('Mercearia')">Mercearia</button>
@@ -991,6 +1009,10 @@
             <input type="number" id="pPrecoAntigo" min="1" placeholder="Ex: 520" />
           </div>
           <div class="field">
+            <label for="pValidade">Data de validade (opcional)</label>
+            <input type="date" id="pValidade" />
+          </div>
+          <div class="field">
             <label for="pDesc">Descrição do produto</label>
             <input type="text" id="pDesc" placeholder="Ex: Ideal para limpar superfícies e roupas." />
           </div>
@@ -1065,7 +1087,7 @@
       </div>
 
       <div class="panel">
-        <h2>Produtos, Descontos e Descrições</h2>
+        <h2>Produtos, Validade, Descontos e Descrições</h2>
         <div id="admProdutos"></div>
       </div>
     </section>
@@ -1075,6 +1097,7 @@
     var ADMIN_EMAIL = "Lisandroluissemedo@gmail.com";
     var ADMIN_PIN = "semedomoreno";
     var CATEGORIAS = ["Higiene", "Limpeza", "Mercearia", "Bebidas", "Outros"];
+    var STORAGE_KEY = "pc_dados_v1";
 
     function animarElemento(el) {
       if (!el) return;
@@ -1108,12 +1131,12 @@
     ];
 
     var PRODS_EX = [
-      { id: 1, name: "Sabonete Líquido Higiene", category: "Higiene", description: "Sabonete líquido suave para mãos e corpo, ajuda a manter a pele limpa no dia a dia.", price: 140, oldPrice: 170, storeId: 1, imgUrl: "" },
-      { id: 2, name: "Detergente Multiusos Limpeza", category: "Limpeza", description: "Detergente eficaz para limpar bancadas, cozinhas e superfícies domésticas.", price: 165, oldPrice: 0, storeId: 2, imgUrl: "" },
-      { id: 3, name: "Arroz Branco 5kg", category: "Mercearia", description: "Arroz branco de grão selecionado em saco de 5 kg, solto e ideal para refeições em família.", price: 450, oldPrice: 520, storeId: 1, imgUrl: "" },
-      { id: 4, name: "Água Mineral 0,5L", category: "Bebidas", description: "Água mineral natural leve e refrescante em garrafa de 500 ml para levar.", price: 60, oldPrice: 0, storeId: 1, imgUrl: "" },
-      { id: 5, name: "Desinfetante Chão Fresco", category: "Limpeza", description: "Desinfetante para pisos com perfume fresco e ação de limpeza diária.", price: 180, oldPrice: 210, storeId: 3, imgUrl: "" },
-      { id: 6, name: "Pasta de Dentes Fresh", category: "Higiene", description: "Creme dental com proteção anticáries e sensação de frescura prolongada.", price: 95, oldPrice: 0, storeId: 3, imgUrl: "" }
+      { id: 1, name: "Sabonete Líquido Higiene", category: "Higiene", description: "Sabonete líquido suave para mãos e corpo, ajuda a manter a pele limpa no dia a dia.", price: 140, oldPrice: 170, expiryDate: "2027-08-15", storeId: 1, imgUrl: "" },
+      { id: 2, name: "Detergente Multiusos Limpeza", category: "Limpeza", description: "Detergente eficaz para limpar bancadas, cozinhas e superfícies domésticas.", price: 165, oldPrice: 0, expiryDate: "2028-02-20", storeId: 2, imgUrl: "" },
+      { id: 3, name: "Arroz Branco 5kg", category: "Mercearia", description: "Arroz branco de grão selecionado em saco de 5 kg, solto e ideal para refeições em família.", price: 450, oldPrice: 520, expiryDate: "2027-05-10", storeId: 1, imgUrl: "" },
+      { id: 4, name: "Água Mineral 0,5L", category: "Bebidas", description: "Água mineral natural leve e refrescante em garrafa de 500 ml para levar.", price: 60, oldPrice: 0, expiryDate: "2027-11-30", storeId: 1, imgUrl: "" },
+      { id: 5, name: "Desinfetante Chão Fresco", category: "Limpeza", description: "Desinfetante para pisos com perfume fresco e ação de limpeza diária.", price: 180, oldPrice: 210, expiryDate: "2027-09-01", storeId: 3, imgUrl: "" },
+      { id: 6, name: "Pasta de Dentes Fresh", category: "Higiene", description: "Creme dental com proteção anticáries e sensação de frescura prolongada.", price: 95, oldPrice: 0, expiryDate: "2028-01-12", storeId: 3, imgUrl: "" }
     ];
 
     var banner = JSON.parse(JSON.stringify(BANNER_EX));
@@ -1128,6 +1151,48 @@
     var alvoFotoId = null;
     var fotoPorAdmin = false;
     var skeletonTimer = null;
+
+    function infoValidade(p) {
+      var raw = (p.expiryDate || "").trim();
+      if (!raw) return null;
+      var partes = raw.split("-");
+      if (partes.length !== 3) return { texto: "Validade: " + raw, cls: "", nearExpiry: false };
+      var ano = Number(partes[0]);
+      var mes = Number(partes[1]);
+      var dia = Number(partes[2]);
+      var formatada = String(dia).padStart(2, "0") + "/" + String(mes).padStart(2, "0") + "/" + ano;
+      var venc = new Date(ano, mes - 1, dia, 23, 59, 59);
+      if (isNaN(venc.getTime())) return { texto: "Validade: " + raw, cls: "", nearExpiry: false };
+      var diffDias = Math.ceil((venc.getTime() - Date.now()) / 86400000);
+      if (diffDias < 0) {
+        return { texto: "Vencido em " + formatada, cls: "expired", nearExpiry: true };
+      }
+      if (diffDias <= 15) {
+        return { texto: "Vence em " + diffDias + (diffDias === 1 ? " dia" : " dias") + " (" + formatada + ")", cls: "soon", nearExpiry: true };
+      }
+      return { texto: "Validade: " + formatada, cls: "", nearExpiry: false };
+    }
+
+    function guardarLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          banner: banner,
+          stores: stores,
+          products: products,
+          updatedAt: Date.now()
+        }));
+      } catch (e) {}
+    }
+
+    function lerLocalCache() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.stores) && parsed.stores.length > 0) return parsed;
+      } catch (e) {}
+      return null;
+    }
 
     function getDescontoPct(p) {
       var preco = Number(p.price);
@@ -1206,12 +1271,13 @@
       if (!file) return;
       lerImg(file, function(dataUrl) {
         banner.imgUrl = dataUrl;
+        guardarLocalCache();
         renderBanner();
         salvar(function() {
           renderBanner();
           if (adminAtivo) renderAdmin();
         });
-      }, 900);
+      }, 720);
     }
 
     function admGuardarBanner() {
@@ -1222,10 +1288,11 @@
       if (t) banner.title = t;
       if (s) banner.subtitle = s;
       banner.imgUrl = u;
+      guardarLocalCache();
       renderBanner();
-      salvar(function() {
+      salvar(function(ok) {
         renderBanner();
-        alert("Banner guardado no servidor!");
+        alert(ok ? "Banner guardado no servidor!" : "Banner guardado neste dispositivo (verifica a ligação ao servidor).");
       });
     }
 
@@ -1309,10 +1376,12 @@
         var loja = stores.find(function(s) { return s.id === p.storeId; });
         var src = p.imgUrl && p.imgUrl.trim() ? p.imgUrl.trim() : svgFoto(p.name);
         var safeN = (p.name || "").replace(/'/g, "");
+        var val = infoValidade(p);
         html += '<div class="hook-card" style="animation-delay:' + Math.min(i * 40, 240) + 'ms" onclick="abrirProduto(' + p.id + ')">';
         html += '  <div class="hook-thumb"><img src="' + esc(src) + '" alt="' + esc(p.name) + '" onerror="onImgErr(this, \'' + safeN + '\')" /></div>';
         html += '  <div style="font-weight:900; font-size:1.06rem;">' + esc(p.name) + '</div>';
         html += '  <div style="font-weight:900; font-size:1.24rem; color:var(--blue);">' + fmtPreco(p.price) + '</div>';
+        if (val) html += '  <div class="val-info ' + val.cls + '">' + esc(val.texto) + '</div>';
         html += '  <div style="font-size:0.92rem; font-weight:700; color:var(--muted);">' + esc(loja ? loja.name : "") + '</div>';
         html += '</div>';
       }
@@ -1349,6 +1418,7 @@
     }
 
     function salvar(cb) {
+      guardarLocalCache();
       var payload = { banner: banner, stores: stores, products: products };
       fetch("/api/dados", {
         method: "POST",
@@ -1360,17 +1430,18 @@
           return res.json();
         })
         .then(function(atualizado) {
-          if (atualizado && atualizado.banner) banner = atualizado.banner;
+          if (atualizado && atualizado.banner) banner = Object.assign({}, BANNER_EX, atualizado.banner);
           if (atualizado && Array.isArray(atualizado.stores)) stores = atualizado.stores;
           if (atualizado && Array.isArray(atualizado.products)) products = atualizado.products;
+          guardarLocalCache();
           ultimaAtualizacao = Date.now();
           atualizarIndicadoresVivos();
-          if (cb) cb();
+          if (cb) cb(true);
         })
         .catch(function() {
           ultimaAtualizacao = Date.now();
           atualizarIndicadoresVivos();
-          if (cb) cb();
+          if (cb) cb(false);
         });
     }
 
@@ -1383,18 +1454,33 @@
           return res.json();
         })
         .then(function(dados) {
-          var temDados = dados && Array.isArray(dados.stores) && dados.stores.length > 0;
+          var temDados = dados && Array.isArray(dados.stores);
           if (temDados) {
             if (dados.banner && typeof dados.banner === "object") banner = Object.assign({}, BANNER_EX, dados.banner);
             stores = dados.stores;
             products = Array.isArray(dados.products) ? dados.products : [];
+            guardarLocalCache();
             ultimaAtualizacao = Date.now();
             if (cb) cb();
           } else {
-            salvar(cb);
+            var cached = lerLocalCache();
+            if (cached) {
+              banner = Object.assign({}, BANNER_EX, cached.banner || {});
+              stores = cached.stores;
+              products = Array.isArray(cached.products) ? cached.products : [];
+              salvar(cb);
+            } else {
+              salvar(cb);
+            }
           }
         })
         .catch(function() {
+          var cached = lerLocalCache();
+          if (cached) {
+            banner = Object.assign({}, BANNER_EX, cached.banner || {});
+            stores = cached.stores;
+            products = Array.isArray(cached.products) ? cached.products : [];
+          }
           if (cb) cb();
         });
     }
@@ -1404,6 +1490,7 @@
       banner = JSON.parse(JSON.stringify(BANNER_EX));
       stores = JSON.parse(JSON.stringify(LOJAS_EX));
       products = JSON.parse(JSON.stringify(PRODS_EX));
+      guardarLocalCache();
       salvar(function() {
         renderBanner();
         fillLojas();
@@ -1433,7 +1520,7 @@
         html += '<option value="' + stores[i].id + '">' + esc(stores[i].name) + '</option>';
       }
       sel.innerHTML = html;
-      sel.value = cur || "all";
+      sel.value = (cur && stores.some(function(s) { return String(s.id) === String(cur); })) ? cur : "all";
     }
 
     function atualizarTopo() {
@@ -1548,11 +1635,13 @@
         var p = products[i];
         var loja = stores.find(function(s) { return s.id === p.storeId; });
         if (!loja) continue;
-        items.push({ p: p, cat: getCategoria(p), descPct: getDescontoPct(p), loja: loja, ab: estaAberta(loja) });
+        items.push({ p: p, cat: getCategoria(p), descPct: getDescontoPct(p), val: infoValidade(p), loja: loja, ab: estaAberta(loja) });
       }
 
       if (categoriaAtiva === "Descontos") {
         items = items.filter(function(it) { return it.descPct > 0; });
+      } else if (categoriaAtiva === "Validade") {
+        items = items.filter(function(it) { return it.val && it.val.nearExpiry; });
       } else if (categoriaAtiva !== "Todos") {
         items = items.filter(function(it) { return it.cat === categoriaAtiva; });
       }
@@ -1604,6 +1693,7 @@
         html += '      <span class="prod-price">' + fmtPreco(it.p.price) + '</span>';
         if (it.descPct > 0) html += '      <span class="prod-old-price">' + fmtPreco(it.p.oldPrice) + '</span>';
         html += '    </div>';
+        if (it.val) html += '    <div class="val-info ' + it.val.cls + '">' + esc(it.val.texto) + '</div>';
         if (compTxt) html += '    <div class="compare-note">' + esc(compTxt) + '</div>';
         html += '    <div class="store-status ' + (it.ab ? "open" : "closed") + '">' + esc(textoEstadoLoja(it.loja, it.ab)) + '</div>';
         html += '  </div>';
@@ -1620,6 +1710,7 @@
       var ab = estaAberta(loja);
       var cat = getCategoria(p);
       var descPct = getDescontoPct(p);
+      var val = infoValidade(p);
       var compTxt = infoComparador(p);
       var desc = (p.description && p.description.trim()) ? p.description.trim() : (p.name + " disponível na " + loja.name + ".");
       var src = p.imgUrl && p.imgUrl.trim() ? p.imgUrl.trim() : svgFoto(p.name);
@@ -1640,6 +1731,7 @@
       document.getElementById("modalMeta").innerHTML =
         '<div><strong>Categoria:</strong> ' + esc(cat) + '</div>' +
         '<div>' + precoHtml + '</div>' +
+        (val ? '<div><strong>Validade:</strong> <span class="val-info ' + val.cls + '">' + esc(val.texto) + '</span></div>' : '') +
         '<div><strong>Loja:</strong> ' + esc(loja.name) + ' (' + esc(loja.bairro || "Local") + ')</div>' +
         '<div><strong>Estado:</strong> <span class="' + (ab ? "open" : "closed") + '">' + esc(textoEstadoLoja(loja, ab)) + '</span></div>' +
         (compTxt ? '<div class="compare-note">' + esc(compTxt) + '</div>' : '');
@@ -1671,6 +1763,7 @@
       var nova = { id: Date.now(), code: codigo, name: nome, bairro: bairro || "Local", openHour: abre, closeHour: fecha, manualStatus: "auto", whatsapp: wpp || "2389911000" };
       stores.push(nova);
       lojaAtivaId = nova.id;
+      guardarLocalCache();
       salvar(function() {
         fillLojas();
         renderGancho();
@@ -1701,6 +1794,7 @@
     function setEstadoLoja(id, modo) {
       var l = stores.find(function(s) { return s.id === id; });
       if (l) l.manualStatus = modo;
+      guardarLocalCache();
       salvar(function() {
         if (lojaAtivaId !== null) renderLoja();
         if (adminAtivo) renderAdmin();
@@ -1709,23 +1803,49 @@
       });
     }
 
+    function admApagarLoja(id) {
+      if (!adminAtivo) return;
+      var l = stores.find(function(s) { return s.id === id; });
+      if (!l) return;
+      if (!confirm("Apagar a loja \"" + l.name + "\" e os produtos dela?")) return;
+      stores = stores.filter(function(s) { return s.id !== id; });
+      products = products.filter(function(p) { return p.storeId !== id; });
+      if (lojaAtivaId === id) {
+        lojaAtivaId = null;
+        atualizarTopo();
+      }
+      guardarLocalCache();
+      fillLojas();
+      renderAdmin();
+      renderGancho();
+      renderVitrine();
+      salvar(function() {
+        fillLojas();
+        renderAdmin();
+        renderGancho();
+        renderVitrine();
+      });
+    }
+
     function lerImg(file, cb, maxSize) {
-      var max = maxSize || 640;
+      var max = maxSize || 560;
       var r = new FileReader();
       r.onload = function(e) {
         var img = new Image();
         img.onload = function() {
           var w = img.width, h = img.height;
           if (w > max || h > max) {
-            if (w > h) { h = Math.round(h * max / w); w = max; }
-            else { w = Math.round(w * max / h); h = max; }
+            if (w > h) { h = Math.max(1, Math.round(h * max / w)); w = max; }
+            else { w = Math.max(1, Math.round(w * max / h)); h = max; }
           }
           var c = document.createElement("canvas");
           c.width = w;
           c.height = h;
           var ctx = c.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
-          cb(c.toDataURL("image/png"));
+          cb(c.toDataURL("image/jpeg", 0.82));
         };
         img.src = e.target.result;
       };
@@ -1738,19 +1858,22 @@
       var cat = document.getElementById("pCat").value || inferirCategoria(nome);
       var preco = Number(document.getElementById("pPreco").value);
       var precoAntigo = Number(document.getElementById("pPrecoAntigo").value) || 0;
+      var validade = document.getElementById("pValidade").value.trim();
       var desc = document.getElementById("pDesc").value.trim();
       var url = document.getElementById("pUrl").value.trim();
       var file = document.getElementById("pFile").files[0];
       if (!nome || !preco) { alert("Preencha o nome e o preço."); return; }
 
       function gravar(imgFinal) {
-        products.push({ id: Date.now(), name: nome, category: cat, description: desc, price: preco, oldPrice: precoAntigo, storeId: lojaAtivaId, imgUrl: imgFinal });
+        products.push({ id: Date.now(), name: nome, category: cat, description: desc, price: preco, oldPrice: precoAntigo, expiryDate: validade, storeId: lojaAtivaId, imgUrl: imgFinal });
         document.getElementById("pNome").value = "";
         document.getElementById("pPreco").value = "";
         document.getElementById("pPrecoAntigo").value = "";
+        document.getElementById("pValidade").value = "";
         document.getElementById("pDesc").value = "";
         document.getElementById("pUrl").value = "";
         document.getElementById("pFile").value = "";
+        guardarLocalCache();
         renderLoja();
         renderGancho();
         renderVitrine();
@@ -1761,7 +1884,7 @@
         });
       }
 
-      if (file) lerImg(file, gravar, 640);
+      if (file) lerImg(file, gravar, 560);
       else gravar(url);
     }
 
@@ -1785,6 +1908,7 @@
         var p = products.find(function(x) { return x.id === id; });
         if (p && (isAdm || p.storeId === lojaAtivaId)) {
           p.imgUrl = dataUrl;
+          guardarLocalCache();
           if (isAdm && adminAtivo) renderAdmin();
           if (lojaAtivaId !== null) renderLoja();
           renderGancho();
@@ -1796,11 +1920,12 @@
             renderVitrine();
           });
         }
-      }, 640);
+      }, 560);
     }
 
     function remProd(id) {
       products = products.filter(function(p) { return p.id !== id; });
+      guardarLocalCache();
       salvar(function() {
         if (lojaAtivaId !== null) renderLoja();
         if (adminAtivo) renderAdmin();
@@ -1829,7 +1954,8 @@
         var src = p.imgUrl && p.imgUrl.trim() ? p.imgUrl.trim() : svgFoto(p.name);
         var safeN = (p.name || "").replace(/'/g, "");
         var dPct = getDescontoPct(p);
-        html += '<div class="row"><div style="display:flex; align-items:center; gap:10px;"><img class="thumb" src="' + esc(src) + '" alt="' + esc(p.name) + '" onerror="onImgErr(this, \'' + safeN + '\')" /><div><strong>' + esc(p.name) + '</strong> (' + esc(getCategoria(p)) + ') — <strong>' + fmtPreco(p.price) + '</strong>' + (dPct > 0 ? ' <span class="prod-old-price">' + fmtPreco(p.oldPrice) + '</span> (-' + dPct + '%)' : '') + '</div></div>' +
+        var val = infoValidade(p);
+        html += '<div class="row"><div style="display:flex; align-items:center; gap:10px;"><img class="thumb" src="' + esc(src) + '" alt="' + esc(p.name) + '" onerror="onImgErr(this, \'' + safeN + '\')" /><div><strong>' + esc(p.name) + '</strong> (' + esc(getCategoria(p)) + ') — <strong>' + fmtPreco(p.price) + '</strong>' + (dPct > 0 ? ' <span class="prod-old-price">' + fmtPreco(p.oldPrice) + '</span> (-' + dPct + '%)' : '') + (val ? ' • <span class="val-info ' + val.cls + '">' + esc(val.texto) + '</span>' : '') + '</div></div>' +
           '<div style="display:flex; gap:8px;">' +
           '<button type="button" class="btn-sm" onclick="pedirFoto(' + p.id + ', false)">Mudar foto</button>' +
           '<button type="button" class="btn-sm btn-danger" onclick="remProd(' + p.id + ')">Remover</button>' +
@@ -1846,6 +1972,7 @@
       var c = document.getElementById("ac_" + id).value;
       var pr = Number(document.getElementById("ap_" + id).value);
       var po = Number(document.getElementById("ao_" + id).value) || 0;
+      var vl = document.getElementById("av_" + id).value.trim();
       var ds = document.getElementById("ad_" + id).value.trim();
       var ft = document.getElementById("af_" + id).value.trim();
       if (!n || !pr) return;
@@ -1853,8 +1980,10 @@
       if (c) p.category = c;
       p.price = pr;
       p.oldPrice = po;
+      p.expiryDate = vl;
       p.description = ds;
-      p.imgUrl = ft;
+      if (ft) p.imgUrl = ft;
+      guardarLocalCache();
       renderAdmin();
       renderGancho();
       renderVitrine();
@@ -1875,13 +2004,14 @@
       for (var i = 0; i < stores.length; i++) {
         var l = stores[i];
         lHtml += '<div class="row"><div><strong>' + esc(l.name) + '</strong> (' + esc(l.code) + ')</div>' +
-          '<div style="display:flex; gap:8px;">' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
           '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'open\')">Abrir</button>' +
           '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'closed\')">Fechar</button>' +
           '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'auto\')">Auto</button>' +
+          '<button type="button" class="btn-sm btn-danger" onclick="admApagarLoja(' + l.id + ')">Apagar</button>' +
           '</div></div>';
       }
-      document.getElementById("admLojas").innerHTML = lHtml;
+      document.getElementById("admLojas").innerHTML = lHtml || '<p style="font-weight:700;">Sem lojas.</p>';
 
       var pHtml = "";
       for (var j = 0; j < products.length; j++) {
@@ -1894,6 +2024,7 @@
           var cname = CATEGORIAS[cIdx];
           optsCat += '<option value="' + cname + '"' + (cname === catAtual ? " selected" : "") + '>' + cname + '</option>';
         }
+        var linkCampo = (p.imgUrl && p.imgUrl.indexOf("data:") === 0) ? "" : (p.imgUrl || "");
         pHtml += '<div class="admin-item">' +
           '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">' +
           '<div style="display:flex; align-items:center; gap:10px;"><img class="thumb" src="' + esc(src) + '" onload="this.dataset.done=\'1\'" onerror="onImgErr(this, \'' + safeN + '\')" /><strong>' + esc(p.name) + '</strong></div>' +
@@ -1907,8 +2038,9 @@
           '<select id="ac_' + p.id + '">' + optsCat + '</select>' +
           '<input type="number" id="ap_' + p.id + '" value="' + esc(p.price) + '" placeholder="Preço atual" />' +
           '<input type="number" id="ao_' + p.id + '" value="' + esc(p.oldPrice || 0) + '" placeholder="Preço antigo (desconto)" />' +
+          '<input type="date" id="av_' + p.id + '" value="' + esc(p.expiryDate || "") + '" title="Data de validade" />' +
           '<input type="text" id="ad_' + p.id + '" value="' + esc(p.description || "") + '" placeholder="Descrição" />' +
-          '<input type="text" id="af_' + p.id + '" value="' + esc(p.imgUrl || "") + '" placeholder="Link da foto" />' +
+          '<input type="text" id="af_' + p.id + '" value="' + esc(linkCampo) + '" placeholder="Link da foto (ou use Mudar foto)" />' +
           '</div></div>';
       }
       document.getElementById("admProdutos").innerHTML = pHtml;
