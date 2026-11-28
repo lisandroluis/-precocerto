@@ -134,6 +134,17 @@
       "expiryDate": "2029-10-02",
       "storeId": 1795887783212,
       "imgUrl": "https://raw.githubusercontent.com/lisandroluis/-precocerto/main/uploads/prod_1795887924783_1795887925.jpg"
+    },
+    {
+      "id": 1795887985495,
+      "name": "Sumo Sumol",
+      "category": "Bebidas",
+      "description": "Uma maravilha de sumo",
+      "price": 90,
+      "oldPrice": 0,
+      "expiryDate": "2028-01-05",
+      "storeId": 1795887783212,
+      "imgUrl": "https://raw.githubusercontent.com/lisandroluis/-precocerto/main/uploads/prod_1795887985495_1795887986.jpg"
     }
   ]
 }
