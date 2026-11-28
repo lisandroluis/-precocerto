@@ -123,6 +123,17 @@
       "expiryDate": "2029-10-26",
       "storeId": 1795887783212,
       "imgUrl": "https://raw.githubusercontent.com/lisandroluis/-precocerto/main/uploads/prod_1795887856971_1795887857.jpg"
+    },
+    {
+      "id": 1795887924783,
+      "name": "Papa Nutribom",
+      "category": "Mercearia",
+      "description": "A sua criança deve comer bem",
+      "price": 150,
+      "oldPrice": 0,
+      "expiryDate": "2029-10-02",
+      "storeId": 1795887783212,
+      "imgUrl": "https://raw.githubusercontent.com/lisandroluis/-precocerto/main/uploads/prod_1795887924783_1795887925.jpg"
     }
   ]
 }
