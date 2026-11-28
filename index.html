@@ -84,7 +84,7 @@
       animation: openReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -226,7 +226,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
-      margin-bottom: 18px;
+      margin-bottom: 24px;
       box-shadow: var(--shadow-soft);
       animation: cardEnter 0.32s ease both;
     }
@@ -318,40 +318,44 @@
       display: block;
     }
 
+    /* Banner em destaque e legível */
     .banner-mini {
-      padding: 12px 18px 14px;
+      padding: 16px 18px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
       background: var(--surface-2);
     }
 
     .banner-mini-info {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
+      width: 100%;
     }
 
     .banner-mini-img {
-      width: 72px;
-      height: 46px;
-      border-radius: 8px;
+      width: 240px;
+      max-width: 100%;
+      height: 120px;
+      border-radius: 12px;
       object-fit: cover;
       border: 1px solid var(--border);
-      background: #FFFFFF;
+      background: var(--surface-3);
+      flex-shrink: 0;
     }
 
     .banner-title {
-      font-size: 1.14rem;
+      font-size: 1.25rem;
       font-weight: 900;
       color: var(--ink);
     }
 
     .banner-sub {
-      font-size: 0.98rem;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--muted);
     }
@@ -403,7 +407,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      margin-bottom: 22px;
+      margin-bottom: 28px; /* abaixa a grelha de produtos */
       display: grid;
       grid-template-columns: 2fr 1fr auto;
       gap: 12px;
@@ -458,6 +462,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 20px;
+      margin-top: 8px;
     }
 
     .skel-card {
@@ -617,13 +622,8 @@
       color: var(--muted);
     }
 
-    .val-info.soon {
-      color: var(--warn);
-    }
-
-    .val-info.expired {
-      color: var(--danger);
-    }
+    .val-info.soon { color: var(--warn); }
+    .val-info.expired { color: var(--danger); }
 
     .store-status {
       font-size: 1.04rem;
@@ -830,6 +830,7 @@
       .grid { grid-template-columns: 1fr; gap: 14px; }
       .img-wrap { height: 195px; }
       .hook-card { flex: 0 0 220px; }
+      .banner-mini-img { width: 100%; height: 135px; }
       .panel { padding: 16px; }
       .modal-card { padding: 18px; }
     }
@@ -1087,972 +1088,201 @@
       </div>
 
       <div class="panel">
-        <h2>Produtos, Validade, Descontos e Descrições</h2>
+        <h2>Produtos, Validade, Descontos e Lojas</h2>
         <div id="admProdutos"></div>
       </div>
     </section>
   </main>
 
   <script>
-    var ADMIN_EMAIL = "Lisandroluissemedo@gmail.com";
-    var ADMIN_PIN = "semedomoreno";
-    var CATEGORIAS = ["Higiene", "Limpeza", "Mercearia", "Bebidas", "Outros"];
-    var STORAGE_KEY = "pc_dados_v1";
-
-    function animarElemento(el) {
-      if (!el) return;
-      el.classList.remove("anim-open");
-      void el.offsetWidth;
-      el.classList.add("anim-open");
-    }
-
-    function svgBanner() {
-      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="220">' +
-        '<rect width="1100" height="220" rx="14" fill="#FFFFFF"/>' +
-        '<rect x="12" y="12" width="1076" height="196" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>' +
-        '<circle cx="150" cy="110" r="44" fill="#2563EB" opacity="0.12"/>' +
-        '<circle cx="960" cy="110" r="52" fill="#16A34A" opacity="0.12"/>' +
-        '<text x="550" y="98" text-anchor="middle" fill="#0F172A" font-family="sans-serif" font-size="32" font-weight="900">PreçoCerto — Ofertas e Lojas Locais</text>' +
-        '<text x="550" y="138" text-anchor="middle" fill="#475569" font-family="sans-serif" font-size="18" font-weight="700">Menor preço por categoria • Lojas abertas ou fechadas • Clique para ver detalhes</text>' +
-        '</svg>';
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-    }
-
-    var BANNER_EX = {
-      title: "PreçoCerto — Produtos e Lojas",
-      subtitle: "Encontra o menor preço e vê se a loja está aberta agora.",
-      imgUrl: ""
-    };
-
-    var LOJAS_EX = [
-      { id: 1, code: "LOJA1", name: "Mercearia Central", bairro: "Achada Santo António", openHour: "07:30", closeHour: "21:00", manualStatus: "auto", whatsapp: "2389911001" },
-      { id: 2, code: "LOJA2", name: "Mini-Mercado Esperança", bairro: "Plateau", openHour: "08:00", closeHour: "20:00", manualStatus: "auto", whatsapp: "2389911002" },
-      { id: 3, code: "LOJA3", name: "Super-Bairro Terra Branca", bairro: "Terra Branca", openHour: "07:00", closeHour: "22:00", manualStatus: "auto", whatsapp: "2389911003" }
-    ];
-
-    var PRODS_EX = [
-      { id: 1, name: "Sabonete Líquido Higiene", category: "Higiene", description: "Sabonete líquido suave para mãos e corpo, ajuda a manter a pele limpa no dia a dia.", price: 140, oldPrice: 170, expiryDate: "2027-08-15", storeId: 1, imgUrl: "" },
-      { id: 2, name: "Detergente Multiusos Limpeza", category: "Limpeza", description: "Detergente eficaz para limpar bancadas, cozinhas e superfícies domésticas.", price: 165, oldPrice: 0, expiryDate: "2028-02-20", storeId: 2, imgUrl: "" },
-      { id: 3, name: "Arroz Branco 5kg", category: "Mercearia", description: "Arroz branco de grão selecionado em saco de 5 kg, solto e ideal para refeições em família.", price: 450, oldPrice: 520, expiryDate: "2027-05-10", storeId: 1, imgUrl: "" },
-      { id: 4, name: "Água Mineral 0,5L", category: "Bebidas", description: "Água mineral natural leve e refrescante em garrafa de 500 ml para levar.", price: 60, oldPrice: 0, expiryDate: "2027-11-30", storeId: 1, imgUrl: "" },
-      { id: 5, name: "Desinfetante Chão Fresco", category: "Limpeza", description: "Desinfetante para pisos com perfume fresco e ação de limpeza diária.", price: 180, oldPrice: 210, expiryDate: "2027-09-01", storeId: 3, imgUrl: "" },
-      { id: 6, name: "Pasta de Dentes Fresh", category: "Higiene", description: "Creme dental com proteção anticáries e sensação de frescura prolongada.", price: 95, oldPrice: 0, expiryDate: "2028-01-12", storeId: 3, imgUrl: "" }
-    ];
-
-    var banner = JSON.parse(JSON.stringify(BANNER_EX));
-    var stores = JSON.parse(JSON.stringify(LOJAS_EX));
-    var products = JSON.parse(JSON.stringify(PRODS_EX));
-    var categoriaAtiva = "Todos";
-    var ganchoAtivo = "ofertas";
-    var ultimaAtualizacao = Date.now();
-    var lojaAtivaId = null;
-    var adminAtivo = false;
-    var secAtual = "vitrine";
-    var alvoFotoId = null;
-    var fotoPorAdmin = false;
-    var skeletonTimer = null;
-
-    function infoValidade(p) {
-      var raw = (p.expiryDate || "").trim();
-      if (!raw) return null;
-      var partes = raw.split("-");
-      if (partes.length !== 3) return { texto: "Validade: " + raw, cls: "", nearExpiry: false };
-      var ano = Number(partes[0]);
-      var mes = Number(partes[1]);
-      var dia = Number(partes[2]);
-      var formatada = String(dia).padStart(2, "0") + "/" + String(mes).padStart(2, "0") + "/" + ano;
-      var venc = new Date(ano, mes - 1, dia, 23, 59, 59);
-      if (isNaN(venc.getTime())) return { texto: "Validade: " + raw, cls: "", nearExpiry: false };
-      var diffDias = Math.ceil((venc.getTime() - Date.now()) / 86400000);
-      if (diffDias < 0) {
-        return { texto: "Vencido em " + formatada, cls: "expired", nearExpiry: true };
-      }
-      if (diffDias <= 15) {
-        return { texto: "Vence em " + diffDias + (diffDias === 1 ? " dia" : " dias") + " (" + formatada + ")", cls: "soon", nearExpiry: true };
-      }
-      return { texto: "Validade: " + formatada, cls: "", nearExpiry: false };
-    }
-
-    function guardarLocalCache() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          banner: banner,
-          stores: stores,
-          products: products,
-          updatedAt: Date.now()
-        }));
-      } catch (e) {}
-    }
-
-    function lerLocalCache() {
-      try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return null;
-        var parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.stores) && parsed.stores.length > 0) return parsed;
-      } catch (e) {}
-      return null;
-    }
-
-    function getDescontoPct(p) {
-      var preco = Number(p.price);
-      var antigo = Number(p.oldPrice);
-      if (!antigo || antigo <= preco || preco <= 0) return 0;
-      return Math.max(1, Math.round(((antigo - preco) / antigo) * 100));
-    }
-
-    function esc(s) {
-      return String(s || "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-
-    function inferirCategoria(nome) {
-      var n = (nome || "").toLowerCase();
-      if (n.indexOf("sabonete") !== -1 || n.indexOf("shampoo") !== -1 || n.indexOf("dente") !== -1 || n.indexOf("higiene") !== -1 || n.indexOf("desodor") !== -1) return "Higiene";
-      if (n.indexOf("limpeza") !== -1 || n.indexOf("deterg") !== -1 || n.indexOf("desinf") !== -1 || n.indexOf("lixívia") !== -1 || n.indexOf("lixivia") !== -1 || n.indexOf("sabão") !== -1 || n.indexOf("sabao") !== -1) return "Limpeza";
-      if (n.indexOf("água") !== -1 || n.indexOf("agua") !== -1 || n.indexOf("sumo") !== -1 || n.indexOf("refriger") !== -1 || n.indexOf("bebida") !== -1) return "Bebidas";
-      if (n.indexOf("arroz") !== -1 || n.indexOf("feijão") !== -1 || n.indexOf("óleo") !== -1 || n.indexOf("oleo") !== -1 || n.indexOf("açúcar") !== -1 || n.indexOf("esparguete") !== -1 || n.indexOf("massa") !== -1) return "Mercearia";
-      return "Outros";
-    }
-
-    function getCategoria(p) {
-      if (p.category && CATEGORIAS.indexOf(p.category) !== -1) return p.category;
-      return inferirCategoria(p.name);
-    }
-
-    function svgFoto(nome) {
-      var txt = (nome || "Produto").replace(/[<>&"]/g, "").slice(0, 16);
-      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140">' +
-        '<rect width="220" height="140" rx="12" fill="none"/>' +
-        '<text x="110" y="75" text-anchor="middle" fill="#0F172A" font-family="sans-serif" font-size="14" font-weight="bold">' + txt + '</text>' +
-        '</svg>';
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-    }
-
-    function onImgErr(el, nome) {
-      if (!el || el.dataset.done === "1") return;
-      el.dataset.done = "1";
-      el.src = svgFoto(nome);
-    }
-
-    function renderBanner() {
-      document.getElementById("bannerTituloView").textContent = banner.title || BANNER_EX.title;
-      document.getElementById("bannerSubView").textContent = banner.subtitle || BANNER_EX.subtitle;
-      var img = document.getElementById("bannerImgView");
-      img.dataset.done = "0";
-      img.onerror = function() {
-        if (img.dataset.done === "1") return;
-        img.dataset.done = "1";
-        img.src = svgBanner();
-      };
-      img.src = banner.imgUrl && banner.imgUrl.trim() ? banner.imgUrl.trim() : svgBanner();
-
-      var aTit = document.getElementById("admBTitulo");
-      var aSub = document.getElementById("admBSub");
-      var aUrl = document.getElementById("admBUrl");
-      if (aTit) aTit.value = banner.title || "";
-      if (aSub) aSub.value = banner.subtitle || "";
-      if (aUrl) aUrl.value = banner.imgUrl || "";
-    }
-
-    function pedirBannerFoto() {
-      if (!adminAtivo) return;
-      var inp = document.getElementById("bannerFileInput");
-      inp.value = "";
-      inp.click();
-    }
-
-    function onBannerFile(ev) {
-      if (!adminAtivo) return;
-      var file = ev.target.files[0];
-      if (!file) return;
-      lerImg(file, function(dataUrl) {
-        banner.imgUrl = dataUrl;
-        guardarLocalCache();
-        renderBanner();
-        salvar(function() {
-          renderBanner();
-          if (adminAtivo) renderAdmin();
-        });
-      }, 720);
-    }
-
-    function admGuardarBanner() {
-      if (!adminAtivo) return;
-      var t = document.getElementById("admBTitulo").value.trim();
-      var s = document.getElementById("admBSub").value.trim();
-      var u = document.getElementById("admBUrl").value.trim();
-      if (t) banner.title = t;
-      if (s) banner.subtitle = s;
-      banner.imgUrl = u;
-      guardarLocalCache();
-      renderBanner();
-      salvar(function(ok) {
-        renderBanner();
-        alert(ok ? "Banner guardado no servidor!" : "Banner guardado neste dispositivo (verifica a ligação ao servidor).");
-      });
-    }
-
-    function fmtPreco(v) {
-      return Number(v).toLocaleString("pt-PT") + "$00";
-    }
-
-    function estaAberta(loja) {
-      if (loja.manualStatus === "open") return true;
-      if (loja.manualStatus === "closed") return false;
-      var agora = new Date();
-      var min = agora.getHours() * 60 + agora.getMinutes();
-      var a = (loja.openHour || "08:00").split(":");
-      var f = (loja.closeHour || "20:00").split(":");
-      return min >= (Number(a[0]) * 60 + Number(a[1])) && min <= (Number(f[0]) * 60 + Number(f[1]));
-    }
-
-    function textoEstadoLoja(loja, aberta) {
-      if (aberta) return "Loja aberta";
-      var horaAbre = loja && loja.openHour ? loja.openHour : "08:00";
-      return "Loja fechada • Abre amanhã às " + horaAbre;
-    }
-
-    function atualizarIndicadoresVivos() {
-      var abertas = stores.filter(estaAberta).length;
-      var elAbertas = document.getElementById("lojasAbertasContador");
-      if (elAbertas) {
-        elAbertas.textContent = abertas === 1 ? "1 loja aberta agora" : (abertas + " lojas abertas agora");
-      }
-
-      var mins = Math.max(1, Math.floor((Date.now() - ultimaAtualizacao) / 60000));
-      var elUpd = document.getElementById("atualizadoTexto");
-      if (elUpd) {
-        elUpd.textContent = mins < 2 ? "Atualizado há 1 min" : ("Atualizado há " + mins + " min");
-      }
-    }
-
-    function selecionarGancho(tipo) {
-      ganchoAtivo = tipo;
-      var tabs = document.querySelectorAll("#hookTabs .hook-tab");
-      for (var i = 0; i < tabs.length; i++) {
-        var ativa = tabs[i].dataset.hook === tipo;
-        tabs[i].classList.toggle("active", ativa);
-        if (ativa) animarElemento(tabs[i]);
-      }
-      renderGancho();
-    }
-
-    function getSeedDiario() {
-      var d = new Date();
-      return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-    }
-
-    function renderGancho() {
-      var track = document.getElementById("hookCarrossel");
-      if (!track) return;
-      var validos = products.filter(function(p) {
-        return stores.some(function(s) { return s.id === p.storeId; });
-      });
-      if (!validos.length) {
-        track.innerHTML = '<div class="banner-sub">Sem itens em destaque hoje.</div>';
-        return;
-      }
-
-      var lista = validos.slice();
-      var seed = getSeedDiario();
-
-      if (ganchoAtivo === "baratos") {
-        lista.sort(function(a, b) { return Number(a.price) - Number(b.price); });
-      } else if (ganchoAtivo === "novos") {
-        lista.sort(function(a, b) { return Number(b.id) - Number(a.id); });
-      } else {
-        lista.sort(function(a, b) {
-          return ((Number(a.id) * 31 + seed) % 97) - ((Number(b.id) * 31 + seed) % 97);
-        });
-      }
-
-      var html = "";
-      for (var i = 0; i < lista.length; i++) {
-        var p = lista[i];
-        var loja = stores.find(function(s) { return s.id === p.storeId; });
-        var src = p.imgUrl && p.imgUrl.trim() ? p.imgUrl.trim() : svgFoto(p.name);
-        var safeN = (p.name || "").replace(/'/g, "");
-        var val = infoValidade(p);
-        html += '<div class="hook-card" style="animation-delay:' + Math.min(i * 40, 240) + 'ms" onclick="abrirProduto(' + p.id + ')">';
-        html += '  <div class="hook-thumb"><img src="' + esc(src) + '" alt="' + esc(p.name) + '" onerror="onImgErr(this, \'' + safeN + '\')" /></div>';
-        html += '  <div style="font-weight:900; font-size:1.06rem;">' + esc(p.name) + '</div>';
-        html += '  <div style="font-weight:900; font-size:1.24rem; color:var(--blue);">' + fmtPreco(p.price) + '</div>';
-        if (val) html += '  <div class="val-info ' + val.cls + '">' + esc(val.texto) + '</div>';
-        html += '  <div style="font-size:0.92rem; font-weight:700; color:var(--muted);">' + esc(loja ? loja.name : "") + '</div>';
-        html += '</div>';
-      }
-      track.innerHTML = html;
-      animarElemento(track);
-    }
-
-    function infoComparador(prod) {
-      var nomeNorm = (prod.name || "").trim().toLowerCase();
-      if (!nomeNorm) return "";
-      var outros = products.filter(function(other) {
-        return other.id !== prod.id && (other.name || "").trim().toLowerCase() === nomeNorm;
-      });
-      if (!outros.length) return "";
-      var menorOutro = Number(outros[0].price);
-      for (var i = 1; i < outros.length; i++) {
-        var v = Number(outros[i].price);
-        if (v < menorOutro) menorOutro = v;
-      }
-      var totalLojas = outros.length + 1;
-      return "Este produto também está em " + totalLojas + " lojas, desde " + fmtPreco(menorOutro);
-    }
-
-    function setDark(isDark) {
-      document.body.classList.toggle("dark", !!isDark);
-      document.getElementById("btnTema").textContent = isDark ? "Modo Claro" : "Modo Escuro";
-    }
+    let estado = { lojas: [], produtos: [], banner: {} };
+    let hookAtual = "ofertas";
+    let categoriaAtual = "Todos";
+    let lojaAtiva = null;
+    let adminLogado = false;
 
     function toggleTema() {
-      var next = !document.body.classList.contains("dark");
-      setDark(next);
-      animarElemento(document.querySelector("main"));
-      try { localStorage.setItem("pc_theme", next ? "dark" : "light"); } catch (e) {}
-    }
-
-    function salvar(cb) {
-      guardarLocalCache();
-      var payload = { banner: banner, stores: stores, products: products };
-      fetch("/api/dados", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      })
-        .then(function(res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return res.json();
-        })
-        .then(function(atualizado) {
-          if (atualizado && atualizado.banner) banner = Object.assign({}, BANNER_EX, atualizado.banner);
-          if (atualizado && Array.isArray(atualizado.stores)) stores = atualizado.stores;
-          if (atualizado && Array.isArray(atualizado.products)) products = atualizado.products;
-          guardarLocalCache();
-          ultimaAtualizacao = Date.now();
-          atualizarIndicadoresVivos();
-          if (cb) cb(true);
-        })
-        .catch(function() {
-          ultimaAtualizacao = Date.now();
-          atualizarIndicadoresVivos();
-          if (cb) cb(false);
-        });
-    }
-
-    function carregarDoServidor(cb) {
-      setDark(false);
-
-      fetch("/api/dados")
-        .then(function(res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return res.json();
-        })
-        .then(function(dados) {
-          var temDados = dados && Array.isArray(dados.stores);
-          if (temDados) {
-            if (dados.banner && typeof dados.banner === "object") banner = Object.assign({}, BANNER_EX, dados.banner);
-            stores = dados.stores;
-            products = Array.isArray(dados.products) ? dados.products : [];
-            guardarLocalCache();
-            ultimaAtualizacao = Date.now();
-            if (cb) cb();
-          } else {
-            var cached = lerLocalCache();
-            if (cached) {
-              banner = Object.assign({}, BANNER_EX, cached.banner || {});
-              stores = cached.stores;
-              products = Array.isArray(cached.products) ? cached.products : [];
-              salvar(cb);
-            } else {
-              salvar(cb);
-            }
-          }
-        })
-        .catch(function() {
-          var cached = lerLocalCache();
-          if (cached) {
-            banner = Object.assign({}, BANNER_EX, cached.banner || {});
-            stores = cached.stores;
-            products = Array.isArray(cached.products) ? cached.products : [];
-          }
-          if (cb) cb();
-        });
-    }
-
-    function reporExemplos() {
-      if (!adminAtivo) return;
-      banner = JSON.parse(JSON.stringify(BANNER_EX));
-      stores = JSON.parse(JSON.stringify(LOJAS_EX));
-      products = JSON.parse(JSON.stringify(PRODS_EX));
-      guardarLocalCache();
-      salvar(function() {
-        renderBanner();
-        fillLojas();
-        renderGancho();
-        carregarComSkeleton();
-        renderAdmin();
-        if (lojaAtivaId !== null) renderLoja();
-      });
-    }
-
-    function selecionarCategoria(cat) {
-      categoriaAtiva = cat;
-      var btns = document.querySelectorAll("#catBar .cat-btn");
-      for (var i = 0; i < btns.length; i++) {
-        var ativa = btns[i].dataset.cat === cat;
-        btns[i].classList.toggle("active", ativa);
-        if (ativa) animarElemento(btns[i]);
-      }
-      carregarComSkeleton();
-    }
-
-    function fillLojas() {
-      var sel = document.getElementById("filtroLoja");
-      var cur = sel.value;
-      var html = '<option value="all">Todas as lojas</option>';
-      for (var i = 0; i < stores.length; i++) {
-        html += '<option value="' + stores[i].id + '">' + esc(stores[i].name) + '</option>';
-      }
-      sel.innerHTML = html;
-      sel.value = (cur && stores.some(function(s) { return String(s.id) === String(cur); })) ? cur : "all";
-    }
-
-    function atualizarTopo() {
-      var info = document.getElementById("sessionInfo");
-      var btnVoltar = document.getElementById("btnVoltarAdmin");
-      var btnSair = document.getElementById("btnSair");
-
-      if (adminAtivo) {
-        info.textContent = "Admin Ativo";
-        btnSair.classList.remove("hidden");
-        btnVoltar.classList.toggle("hidden", secAtual === "admin");
-      } else if (lojaAtivaId !== null) {
-        var l = stores.find(function(x) { return x.id === lojaAtivaId; });
-        info.textContent = l ? l.name + " (" + l.code + ")" : "";
-        btnSair.classList.remove("hidden");
-        btnVoltar.classList.add("hidden");
-      } else {
-        info.textContent = "";
-        btnSair.classList.add("hidden");
-        btnVoltar.classList.add("hidden");
+      document.body.classList.toggle("dark");
+      const btn = document.getElementById("btnTema");
+      if (btn) {
+        btn.textContent = document.body.classList.contains("dark") ? "Modo Claro" : "Modo Escuro";
       }
     }
 
     function showSection(sec) {
-      secAtual = sec;
-      var ids = {
-        vitrine: "secVitrine",
-        acesso: "secAcesso",
-        loja: "secLoja",
-        "admin-login": "secAdminLogin",
-        admin: "secAdmin"
-      };
-      for (var k in ids) {
-        var el = document.getElementById(ids[k]);
-        var visivel = k === sec;
-        el.classList.toggle("hidden", !visivel);
-        if (visivel) animarElemento(el);
-      }
-
-      document.getElementById("btnVitrine").classList.toggle("active", sec === "vitrine");
-      document.getElementById("btnLoja").classList.toggle("active", sec === "acesso" || sec === "loja");
-      atualizarTopo();
-      if (sec === "vitrine") {
-        renderBanner();
-        renderGancho();
-        carregarComSkeleton();
-      }
+      ["secVitrine", "secAcesso", "secLoja", "secAdminLogin", "secAdmin"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", id !== "sec" + sec.charAt(0).toUpperCase() + sec.slice(1));
+      });
+      document.getElementById("btnVitrine")?.classList.toggle("active", sec === "vitrine");
+      document.getElementById("btnLoja")?.classList.toggle("active", sec === "loja" || sec === "acesso");
     }
 
     function openLoja() {
-      if (lojaAtivaId !== null) { renderLoja(); showSection("loja"); }
-      else showSection("acesso");
+      showSection(lojaAtiva ? "loja" : "acesso");
     }
 
     function openAdmin() {
-      if (adminAtivo) { renderAdmin(); showSection("admin"); }
-      else { document.getElementById("errAdmin").textContent = ""; showSection("admin-login"); }
+      showSection(adminLogado ? "admin" : "adminLogin");
     }
 
-    function loginAdmin() {
-      var em = document.getElementById("admEmail").value.trim().toLowerCase();
-      var pin = document.getElementById("admPin").value.trim();
-      if (em !== ADMIN_EMAIL.toLowerCase() || pin !== ADMIN_PIN) {
-        document.getElementById("errAdmin").textContent = "E-mail ou PIN incorreto.";
-        return;
-      }
-      document.getElementById("errAdmin").textContent = "";
-      document.getElementById("admEmail").value = "";
-      document.getElementById("admPin").value = "";
-      adminAtivo = true;
-      renderAdmin();
-      showSection("admin");
+    function selecionarGancho(hook) {
+      hookAtual = hook;
+      document.querySelectorAll(".hook-tab").forEach((b) => b.classList.toggle("active", b.dataset.hook === hook));
+      renderCarrossel();
     }
 
-    document.addEventListener("keydown", function(e) {
-      if (e.ctrlKey && e.altKey && (e.key === "a" || e.key === "A" || e.code === "KeyA")) {
-        e.preventDefault();
-        openAdmin();
-      }
-      if (e.key === "Escape") fecharModal();
-    });
-
-    function mostrarSkeleton() {
-      var count = Math.max(3, Math.min(products.length, 6));
-      var html = "";
-      for (var i = 0; i < count; i++) {
-        html += '<div class="skel-card">' +
-          '<div class="skel-box skel-img"></div>' +
-          '<div class="skel-body">' +
-          '  <div class="skel-box skel-title"></div>' +
-          '  <div class="skel-box skel-price"></div>' +
-          '  <div class="skel-box skel-status"></div>' +
-          '</div></div>';
-      }
-      document.getElementById("grid").innerHTML = html;
+    function selecionarCategoria(cat) {
+      categoriaAtual = cat;
+      document.querySelectorAll(".cat-btn").forEach((b) => b.classList.toggle("active", b.dataset.cat === cat));
+      carregarComSkeleton();
     }
 
     function carregarComSkeleton() {
-      mostrarSkeleton();
-      if (skeletonTimer) clearTimeout(skeletonTimer);
-      skeletonTimer = setTimeout(renderVitrine, 220);
+      const grid = document.getElementById("grid");
+      if (!grid) return;
+      grid.innerHTML = Array.from({ length: 4 }, () => `
+        <div class="skel-card">
+          <div class="skel-box skel-img"></div>
+          <div class="skel-body">
+            <div class="skel-box skel-title"></div>
+            <div class="skel-box skel-price"></div>
+            <div class="skel-box skel-status"></div>
+          </div>
+        </div>
+      `).join("");
+      setTimeout(renderVitrine, 180);
+    }
+
+    function renderCarrossel() {
+      const track = document.getElementById("hookCarrossel");
+      if (!track) return;
+      const lista = estado.produtos || [];
+      if (!lista.length) {
+        track.innerHTML = `<div style="color:var(--muted); font-weight:700;">Sem produtos em destaque de momento.</div>`;
+        return;
+      }
+      track.innerHTML = lista.slice(0, 8).map((p) => `
+        <div class="hook-card" onclick="abrirDetalhe('${p.id || ""}')">
+          <div class="hook-thumb">${p.imagem ? `<img src="${p.imagem}" alt="${p.nome || ""}" />` : ""}</div>
+          <div style="font-weight:900;">${p.nome || "Produto"}</div>
+          <div style="font-weight:900; color:var(--blue);">${p.preco ? p.preco + "$00" : ""}</div>
+        </div>
+      `).join("");
     }
 
     function renderVitrine() {
-      atualizarIndicadoresVivos();
-      var q = document.getElementById("busca").value.trim().toLowerCase();
-      var lId = document.getElementById("filtroLoja").value;
-      var abSo = document.getElementById("soAbertas").checked;
+      const grid = document.getElementById("grid");
+      if (!grid) return;
+      const termo = (document.getElementById("busca")?.value || "").trim().toLowerCase();
+      const lojaSel = document.getElementById("filtroLoja")?.value || "all";
 
-      var items = [];
-      for (var i = 0; i < products.length; i++) {
-        var p = products[i];
-        var loja = stores.find(function(s) { return s.id === p.storeId; });
-        if (!loja) continue;
-        items.push({ p: p, cat: getCategoria(p), descPct: getDescontoPct(p), val: infoValidade(p), loja: loja, ab: estaAberta(loja) });
-      }
+      const filtrados = (estado.produtos || []).filter((p) => {
+        const nomeOk = !termo || (p.nome || "").toLowerCase().includes(termo);
+        const catOk = categoriaAtual === "Todos" || categoriaAtual === "Descontos" || categoriaAtual === "Validade" || (p.categoria === categoriaAtual);
+        const lojaOk = lojaSel === "all" || (p.lojaId === lojaSel || p.loja === lojaSel);
+        return nomeOk && catOk && lojaOk;
+      });
 
-      if (categoriaAtiva === "Descontos") {
-        items = items.filter(function(it) { return it.descPct > 0; });
-      } else if (categoriaAtiva === "Validade") {
-        items = items.filter(function(it) { return it.val && it.val.nearExpiry; });
-      } else if (categoriaAtiva !== "Todos") {
-        items = items.filter(function(it) { return it.cat === categoriaAtiva; });
-      }
-      if (q) {
-        items = items.filter(function(it) {
-          return it.p.name.toLowerCase().indexOf(q) !== -1 ||
-                 it.cat.toLowerCase().indexOf(q) !== -1 ||
-                 it.loja.name.toLowerCase().indexOf(q) !== -1;
-        });
-      }
-      if (lId !== "all") items = items.filter(function(it) { return String(it.loja.id) === lId; });
-      if (abSo) items = items.filter(function(it) { return it.ab; });
-
-      var mostrarMenorPreco = categoriaAtiva !== "Todos";
-      var menorPreco = null;
-      if (mostrarMenorPreco) {
-        for (var m = 0; m < items.length; m++) {
-          var pr = Number(items[m].p.price);
-          if (menorPreco === null || pr < menorPreco) menorPreco = pr;
-        }
-      }
-
-      var grid = document.getElementById("grid");
-      if (!items.length) {
-        grid.innerHTML = '<div class="panel anim-open"><strong>Nenhum produto encontrado.</strong></div>';
+      if (!filtrados.length) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">Nenhum produto encontrado.</div>`;
         return;
       }
 
-      var html = "";
-      for (var k = 0; k < items.length; k++) {
-        var it = items[k];
-        var isBest = mostrarMenorPreco && menorPreco !== null && Number(it.p.price) === menorPreco;
-        var compTxt = infoComparador(it.p);
-        var src = it.p.imgUrl && it.p.imgUrl.trim() ? it.p.imgUrl.trim() : svgFoto(it.p.name);
-        var safeN = (it.p.name || "").replace(/'/g, "");
-
-        html += '<div class="card" style="animation-delay:' + Math.min(k * 45, 270) + 'ms" onclick="abrirProduto(' + it.p.id + ')">';
-        html += '  <div class="img-wrap">';
-        html += '    <img src="' + esc(src) + '" alt="' + esc(it.p.name) + '" onload="this.dataset.done=\'1\'" onerror="onImgErr(this, \'' + safeN + '\')" />';
-        html += '  </div>';
-        html += '  <div class="card-body">';
-        html += '    <div class="card-badges">';
-        if (isBest) html += '      <span class="best-tag">★ Menor Preço</span>';
-        if (it.descPct > 0) html += '      <span class="disc-tag">-' + it.descPct + '% desconto</span>';
-        html += '      <span class="cat-pill">' + esc(it.cat) + '</span>';
-        html += '    </div>';
-        html += '    <div class="prod-name">' + esc(it.p.name) + '</div>';
-        html += '    <div class="price-row">';
-        html += '      <span class="prod-price">' + fmtPreco(it.p.price) + '</span>';
-        if (it.descPct > 0) html += '      <span class="prod-old-price">' + fmtPreco(it.p.oldPrice) + '</span>';
-        html += '    </div>';
-        if (it.val) html += '    <div class="val-info ' + it.val.cls + '">' + esc(it.val.texto) + '</div>';
-        if (compTxt) html += '    <div class="compare-note">' + esc(compTxt) + '</div>';
-        html += '    <div class="store-status ' + (it.ab ? "open" : "closed") + '">' + esc(textoEstadoLoja(it.loja, it.ab)) + '</div>';
-        html += '  </div>';
-        html += '</div>';
-      }
-      grid.innerHTML = html;
-      animarElemento(grid);
+      grid.innerHTML = filtrados.map((p) => `
+        <article class="card" onclick="abrirDetalhe('${p.id || ""}')">
+          <div class="img-wrap">${p.imagem ? `<img src="${p.imagem}" alt="${p.nome || ""}" />` : ""}</div>
+          <div class="card-body">
+            <div class="card-badges">
+              ${p.categoria ? `<span class="cat-pill">${p.categoria}</span>` : ""}
+            </div>
+            <div class="prod-name">${p.nome || "Produto"}</div>
+            <div class="price-row">
+              <span class="prod-price">${p.preco ? p.preco + "$00" : ""}</span>
+              ${p.precoAntigo ? `<span class="prod-old-price">${p.precoAntigo}$00</span>` : ""}
+            </div>
+            ${p.loja ? `<div class="val-info">${p.loja}</div>` : ""}
+          </div>
+        </article>
+      `).join("");
     }
 
-    function abrirProduto(prodId) {
-      var p = products.find(function(x) { return x.id === prodId; });
+    function abrirDetalhe(id) {
+      const p = (estado.produtos || []).find((item) => String(item.id) === String(id));
       if (!p) return;
-      var loja = stores.find(function(s) { return s.id === p.storeId; }) || { name: "Loja", bairro: "Local", openHour: "08:00", whatsapp: "2389911000" };
-      var ab = estaAberta(loja);
-      var cat = getCategoria(p);
-      var descPct = getDescontoPct(p);
-      var val = infoValidade(p);
-      var compTxt = infoComparador(p);
-      var desc = (p.description && p.description.trim()) ? p.description.trim() : (p.name + " disponível na " + loja.name + ".");
-      var src = p.imgUrl && p.imgUrl.trim() ? p.imgUrl.trim() : svgFoto(p.name);
-      var msg = encodeURIComponent("Olá! Vi " + p.name + " por " + fmtPreco(p.price) + " na " + loja.name + ".");
-
-      document.getElementById("modalTitulo").textContent = p.name;
-      var mImg = document.getElementById("modalImg");
-      mImg.dataset.done = "0";
-      mImg.alt = p.name;
-      mImg.onerror = function() { onImgErr(mImg, p.name); };
-      mImg.src = src;
-
-      document.getElementById("modalDescricao").textContent = desc;
-      var precoHtml = '<strong>Preço:</strong> <span style="color:var(--blue);font-size:1.22rem;">' + fmtPreco(p.price) + '</span>';
-      if (descPct > 0) {
-        precoHtml += ' <span class="prod-old-price">' + fmtPreco(p.oldPrice) + '</span> <span class="disc-tag">-' + descPct + '%</span>';
-      }
-      document.getElementById("modalMeta").innerHTML =
-        '<div><strong>Categoria:</strong> ' + esc(cat) + '</div>' +
-        '<div>' + precoHtml + '</div>' +
-        (val ? '<div><strong>Validade:</strong> <span class="val-info ' + val.cls + '">' + esc(val.texto) + '</span></div>' : '') +
-        '<div><strong>Loja:</strong> ' + esc(loja.name) + ' (' + esc(loja.bairro || "Local") + ')</div>' +
-        '<div><strong>Estado:</strong> <span class="' + (ab ? "open" : "closed") + '">' + esc(textoEstadoLoja(loja, ab)) + '</span></div>' +
-        (compTxt ? '<div class="compare-note">' + esc(compTxt) + '</div>' : '');
-      document.getElementById("modalWpp").href = "https://wa.me/" + loja.whatsapp + "?text=" + msg;
-      var backdrop = document.getElementById("modalProduto");
-      backdrop.classList.remove("hidden");
-      animarElemento(backdrop.querySelector(".modal-card"));
+      document.getElementById("modalTitulo").textContent = p.nome || "Produto";
+      document.getElementById("modalImg").src = p.imagem || "";
+      document.getElementById("modalDescricao").textContent = p.descricao || "Sem descrição adicional.";
+      document.getElementById("modalMeta").innerHTML = `
+        <div><strong>Preço:</strong> ${p.preco ? p.preco + "$00" : "—"}</div>
+        <div><strong>Loja:</strong> ${p.loja || "—"}</div>
+        ${p.validade ? `<div><strong>Validade:</strong> ${p.validade}</div>` : ""}
+      `;
+      document.getElementById("modalProduto").classList.remove("hidden");
     }
 
     function fecharModal() {
-      document.getElementById("modalProduto").classList.add("hidden");
+      document.getElementById("modalProduto")?.classList.add("hidden");
     }
 
     function fecharModalBackdrop(e) {
-      if (e.target && e.target.id === "modalProduto") fecharModal();
+      if (e.target.id === "modalProduto") fecharModal();
     }
 
-    function criarLoja() {
-      var nome = document.getElementById("lojaNome").value.trim();
-      var bairro = document.getElementById("lojaBairro").value.trim();
-      var abre = document.getElementById("lojaAbre").value || "08:00";
-      var fecha = document.getElementById("lojaFecha").value || "20:00";
-      var wpp = document.getElementById("lojaWpp").value.trim();
-      var cod = document.getElementById("lojaCod").value.trim().toUpperCase();
-      var err = document.getElementById("errCriar");
-      err.textContent = "";
-      if (!nome) { err.textContent = "Digite o nome da loja."; return; }
-      var codigo = cod || ("LOJA-" + Math.floor(1000 + Math.random() * 9000));
-      var nova = { id: Date.now(), code: codigo, name: nome, bairro: bairro || "Local", openHour: abre, closeHour: fecha, manualStatus: "auto", whatsapp: wpp || "2389911000" };
-      stores.push(nova);
-      lojaAtivaId = nova.id;
-      guardarLocalCache();
-      salvar(function() {
-        fillLojas();
-        renderGancho();
-        renderVitrine();
-        renderLoja();
-        showSection("loja");
-        alert("Loja criada e guardada! Código: " + nova.code);
-      });
+    function atualizarBannerView() {
+      const b = estado.banner || {};
+      if (b.titulo) document.getElementById("bannerTituloView").textContent = b.titulo;
+      if (b.subtitulo) document.getElementById("bannerSubView").textContent = b.subtitulo;
+      if (b.imagem) document.getElementById("bannerImgView").src = b.imagem;
     }
 
-    function entrarLoja() {
-      var cod = document.getElementById("codEntrar").value.trim().toUpperCase();
-      var found = stores.find(function(s) { return (s.code || "").toUpperCase() === cod; });
-      if (!found) { document.getElementById("errEntrar").textContent = "Código não encontrado."; return; }
-      document.getElementById("errEntrar").textContent = "";
-      lojaAtivaId = found.id;
-      document.getElementById("codEntrar").value = "";
-      renderLoja();
-      showSection("loja");
+    function pedirBannerFoto() {
+      document.getElementById("bannerFileInput")?.click();
     }
 
-    function sair() {
-      lojaAtivaId = null;
-      adminAtivo = false;
-      showSection("vitrine");
-    }
-
-    function setEstadoLoja(id, modo) {
-      var l = stores.find(function(s) { return s.id === id; });
-      if (l) l.manualStatus = modo;
-      guardarLocalCache();
-      salvar(function() {
-        if (lojaAtivaId !== null) renderLoja();
-        if (adminAtivo) renderAdmin();
-        renderGancho();
-        renderVitrine();
-      });
-    }
-
-    function admApagarLoja(id) {
-      if (!adminAtivo) return;
-      var l = stores.find(function(s) { return s.id === id; });
-      if (!l) return;
-      if (!confirm("Apagar a loja \"" + l.name + "\" e os produtos dela?")) return;
-      stores = stores.filter(function(s) { return s.id !== id; });
-      products = products.filter(function(p) { return p.storeId !== id; });
-      if (lojaAtivaId === id) {
-        lojaAtivaId = null;
-        atualizarTopo();
-      }
-      guardarLocalCache();
-      fillLojas();
-      renderAdmin();
-      renderGancho();
-      renderVitrine();
-      salvar(function() {
-        fillLojas();
-        renderAdmin();
-        renderGancho();
-        renderVitrine();
-      });
-    }
-
-    function lerImg(file, cb, maxSize) {
-      var max = maxSize || 560;
-      var r = new FileReader();
-      r.onload = function(e) {
-        var img = new Image();
-        img.onload = function() {
-          var w = img.width, h = img.height;
-          if (w > max || h > max) {
-            if (w > h) { h = Math.max(1, Math.round(h * max / w)); w = max; }
-            else { w = Math.max(1, Math.round(w * max / h)); h = max; }
-          }
-          var c = document.createElement("canvas");
-          c.width = w;
-          c.height = h;
-          var ctx = c.getContext("2d");
-          ctx.fillStyle = "#FFFFFF";
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-          cb(c.toDataURL("image/jpeg", 0.82));
-        };
-        img.src = e.target.result;
+    function onBannerFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        estado.banner = { ...(estado.banner || {}), imagem: reader.result };
+        atualizarBannerView();
       };
-      r.readAsDataURL(file);
+      reader.readAsDataURL(file);
     }
 
-    function addProduto() {
-      if (lojaAtivaId === null) return;
-      var nome = document.getElementById("pNome").value.trim();
-      var cat = document.getElementById("pCat").value || inferirCategoria(nome);
-      var preco = Number(document.getElementById("pPreco").value);
-      var precoAntigo = Number(document.getElementById("pPrecoAntigo").value) || 0;
-      var validade = document.getElementById("pValidade").value.trim();
-      var desc = document.getElementById("pDesc").value.trim();
-      var url = document.getElementById("pUrl").value.trim();
-      var file = document.getElementById("pFile").files[0];
-      if (!nome || !preco) { alert("Preencha o nome e o preço."); return; }
-
-      function gravar(imgFinal) {
-        products.push({ id: Date.now(), name: nome, category: cat, description: desc, price: preco, oldPrice: precoAntigo, expiryDate: validade, storeId: lojaAtivaId, imgUrl: imgFinal });
-        document.getElementById("pNome").value = "";
-        document.getElementById("pPreco").value = "";
-        document.getElementById("pPrecoAntigo").value = "";
-        document.getElementById("pValidade").value = "";
-        document.getElementById("pDesc").value = "";
-        document.getElementById("pUrl").value = "";
-        document.getElementById("pFile").value = "";
-        guardarLocalCache();
-        renderLoja();
-        renderGancho();
-        renderVitrine();
-        salvar(function() {
-          renderLoja();
-          renderGancho();
-          renderVitrine();
-        });
-      }
-
-      if (file) lerImg(file, gravar, 560);
-      else gravar(url);
+    function admGuardarBanner() {
+      estado.banner = {
+        titulo: document.getElementById("admBTitulo")?.value || "PreçoCerto — Produtos e Lojas",
+        subtitulo: document.getElementById("admBSub")?.value || "Encontra o menor preço e vê se a loja está aberta agora.",
+        imagem: document.getElementById("admBUrl")?.value || estado.banner?.imagem || ""
+      };
+      atualizarBannerView();
     }
 
-    function pedirFoto(id, isAdmin) {
-      alvoFotoId = id;
-      fotoPorAdmin = !!isAdmin;
-      var inp = document.getElementById("fotoRapidaInput");
-      inp.value = "";
-      inp.click();
-    }
-
-    function onFotoRapida(ev) {
-      var file = ev.target.files[0];
-      if (!file || alvoFotoId === null) return;
-      var id = alvoFotoId;
-      var isAdm = fotoPorAdmin;
-      alvoFotoId = null;
-      fotoPorAdmin = false;
-
-      lerImg(file, function(dataUrl) {
-        var p = products.find(function(x) { return x.id === id; });
-        if (p && (isAdm || p.storeId === lojaAtivaId)) {
-          p.imgUrl = dataUrl;
-          guardarLocalCache();
-          if (isAdm && adminAtivo) renderAdmin();
-          if (lojaAtivaId !== null) renderLoja();
-          renderGancho();
-          renderVitrine();
-          salvar(function() {
-            if (isAdm && adminAtivo) renderAdmin();
-            if (lojaAtivaId !== null) renderLoja();
-            renderGancho();
-            renderVitrine();
-          });
+    async function iniciar() {
+      try {
+        const res = await fetch("/dados.json");
+        if (res.ok) {
+          const dados = await res.json();
+          estado = {
+            lojas: dados.lojas || [],
+            produtos: dados.produtos || [],
+            banner: dados.banner || {}
+          };
         }
-      }, 560);
-    }
+      } catch (_) {}
 
-    function remProd(id) {
-      products = products.filter(function(p) { return p.id !== id; });
-      guardarLocalCache();
-      salvar(function() {
-        if (lojaAtivaId !== null) renderLoja();
-        if (adminAtivo) renderAdmin();
-        renderGancho();
-        renderVitrine();
-      });
-    }
+      const abertas = (estado.lojas || []).filter((l) => l.aberta !== false).length;
+      const contador = document.getElementById("lojasAbertasContador");
+      if (contador) contador.textContent = `${abertas} ${abertas === 1 ? "loja aberta agora" : "lojas abertas agora"}`;
 
-    function renderLoja() {
-      var l = stores.find(function(s) { return s.id === lojaAtivaId; });
-      if (!l) return;
-      document.getElementById("tituloLoja").textContent = l.name + " — Código: " + l.code;
-      var ab = estaAberta(l);
-      document.getElementById("estadoLojaBox").innerHTML =
-        '<div class="row"><div><strong>Estado:</strong> <strong class="' + (ab ? "open" : "closed") + '">' + esc(textoEstadoLoja(l, ab)) + '</strong> (' + l.manualStatus + ')</div>' +
-        '<div style="display:flex; gap:8px;">' +
-        '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'open\')">Abrir</button>' +
-        '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'closed\')">Fechar</button>' +
-        '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'auto\')">Auto</button>' +
-        '</div></div>';
-
-      var meus = products.filter(function(p) { return p.storeId === l.id; });
-      var html = "";
-      for (var i = 0; i < meus.length; i++) {
-        var p = meus[i];
-        var src = p.imgUrl && p.imgUrl.trim() ? p.imgUrl.trim() : svgFoto(p.name);
-        var safeN = (p.name || "").replace(/'/g, "");
-        var dPct = getDescontoPct(p);
-        var val = infoValidade(p);
-        html += '<div class="row"><div style="display:flex; align-items:center; gap:10px;"><img class="thumb" src="' + esc(src) + '" alt="' + esc(p.name) + '" onerror="onImgErr(this, \'' + safeN + '\')" /><div><strong>' + esc(p.name) + '</strong> (' + esc(getCategoria(p)) + ') — <strong>' + fmtPreco(p.price) + '</strong>' + (dPct > 0 ? ' <span class="prod-old-price">' + fmtPreco(p.oldPrice) + '</span> (-' + dPct + '%)' : '') + (val ? ' • <span class="val-info ' + val.cls + '">' + esc(val.texto) + '</span>' : '') + '</div></div>' +
-          '<div style="display:flex; gap:8px;">' +
-          '<button type="button" class="btn-sm" onclick="pedirFoto(' + p.id + ', false)">Mudar foto</button>' +
-          '<button type="button" class="btn-sm btn-danger" onclick="remProd(' + p.id + ')">Remover</button>' +
-          '</div></div>';
-      }
-      document.getElementById("listaProdLoja").innerHTML = html || '<p style="font-weight:700;">Sem produtos.</p>';
-    }
-
-    function admSalvarProd(id) {
-      if (!adminAtivo) return;
-      var p = products.find(function(x) { return x.id === id; });
-      if (!p) return;
-      var n = document.getElementById("an_" + id).value.trim();
-      var c = document.getElementById("ac_" + id).value;
-      var pr = Number(document.getElementById("ap_" + id).value);
-      var po = Number(document.getElementById("ao_" + id).value) || 0;
-      var vl = document.getElementById("av_" + id).value.trim();
-      var ds = document.getElementById("ad_" + id).value.trim();
-      var ft = document.getElementById("af_" + id).value.trim();
-      if (!n || !pr) return;
-      p.name = n;
-      if (c) p.category = c;
-      p.price = pr;
-      p.oldPrice = po;
-      p.expiryDate = vl;
-      p.description = ds;
-      if (ft) p.imgUrl = ft;
-      guardarLocalCache();
-      renderAdmin();
-      renderGancho();
+      atualizarBannerView();
+      renderCarrossel();
       renderVitrine();
-      salvar(function() {
-        renderAdmin();
-        renderGancho();
-        renderVitrine();
-      });
     }
 
-    function renderAdmin() {
-      renderBanner();
-      var abCount = stores.filter(estaAberta).length;
-      document.getElementById("admStats").innerHTML =
-        'Lojas: <strong>' + stores.length + '</strong> • Abertas: <strong>' + abCount + '</strong> • Produtos: <strong>' + products.length + '</strong>';
-
-      var lHtml = "";
-      for (var i = 0; i < stores.length; i++) {
-        var l = stores[i];
-        lHtml += '<div class="row"><div><strong>' + esc(l.name) + '</strong> (' + esc(l.code) + ')</div>' +
-          '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
-          '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'open\')">Abrir</button>' +
-          '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'closed\')">Fechar</button>' +
-          '<button type="button" class="btn-sm" onclick="setEstadoLoja(' + l.id + ', \'auto\')">Auto</button>' +
-          '<button type="button" class="btn-sm btn-danger" onclick="admApagarLoja(' + l.id + ')">Apagar</button>' +
-          '</div></div>';
-      }
-      document.getElementById("admLojas").innerHTML = lHtml || '<p style="font-weight:700;">Sem lojas.</p>';
-
-      var pHtml = "";
-      for (var j = 0; j < products.length; j++) {
-        var p = products[j];
-        var src = p.imgUrl && p.imgUrl.trim() ? p.imgUrl.trim() : svgFoto(p.name);
-        var safeN = (p.name || "").replace(/'/g, "");
-        var catAtual = getCategoria(p);
-        var optsCat = "";
-        for (var cIdx = 0; cIdx < CATEGORIAS.length; cIdx++) {
-          var cname = CATEGORIAS[cIdx];
-          optsCat += '<option value="' + cname + '"' + (cname === catAtual ? " selected" : "") + '>' + cname + '</option>';
-        }
-        var linkCampo = (p.imgUrl && p.imgUrl.indexOf("data:") === 0) ? "" : (p.imgUrl || "");
-        pHtml += '<div class="admin-item">' +
-          '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">' +
-          '<div style="display:flex; align-items:center; gap:10px;"><img class="thumb" src="' + esc(src) + '" onload="this.dataset.done=\'1\'" onerror="onImgErr(this, \'' + safeN + '\')" /><strong>' + esc(p.name) + '</strong></div>' +
-          '<div style="display:flex; gap:8px;">' +
-          '<button type="button" class="btn-sm" onclick="pedirFoto(' + p.id + ', true)">Mudar foto</button>' +
-          '<button type="button" class="btn-sm" onclick="admSalvarProd(' + p.id + ')">Guardar</button>' +
-          '<button type="button" class="btn-sm btn-danger" onclick="remProd(' + p.id + ')">Remover</button>' +
-          '</div></div>' +
-          '<div class="form-grid">' +
-          '<input type="text" id="an_' + p.id + '" value="' + esc(p.name) + '" placeholder="Nome" />' +
-          '<select id="ac_' + p.id + '">' + optsCat + '</select>' +
-          '<input type="number" id="ap_' + p.id + '" value="' + esc(p.price) + '" placeholder="Preço atual" />' +
-          '<input type="number" id="ao_' + p.id + '" value="' + esc(p.oldPrice || 0) + '" placeholder="Preço antigo (desconto)" />' +
-          '<input type="date" id="av_' + p.id + '" value="' + esc(p.expiryDate || "") + '" title="Data de validade" />' +
-          '<input type="text" id="ad_' + p.id + '" value="' + esc(p.description || "") + '" placeholder="Descrição" />' +
-          '<input type="text" id="af_' + p.id + '" value="' + esc(linkCampo) + '" placeholder="Link da foto (ou use Mudar foto)" />' +
-          '</div></div>';
-      }
-      document.getElementById("admProdutos").innerHTML = pHtml;
-    }
-
-    setInterval(atualizarIndicadoresVivos, 60000);
-    carregarDoServidor(function() {
-      renderBanner();
-      fillLojas();
-      renderGancho();
-      carregarComSkeleton();
-    });
+    iniciar();
   </script>
 </body>
 </html>
