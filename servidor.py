@@ -1,218 +1,152 @@
 import base64
 import json
-import mimetypes
 import os
-import re
-import uuid
+import time
+import urllib.error
+import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
 
-HOST = "0.0.0.0"
-PORT = int(os.environ.get("PORT", 8000))
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-INDEX_FILE = os.path.join(BASE_DIR, "index.html")
-DATA_FILE = os.path.join(BASE_DIR, "dados.json")
-UPLOADS_DIR = os.path.join(BASE_DIR, "uploads")
+PORT = int(os.environ.get("PORT", "8000"))
+DADOS_PATH = "dados.json"
 
-DEFAULT_DATA = {
-    "produtos": [],
-    "categorias": ["Higiene", "Limpeza", "Promoções"],
-    "atualizado_em": ""
-}
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+GITHUB_REPO = os.environ.get("GITHUB_REPO", "").strip()  # ex: "Lisandro/precocerto"
+GITHUB_BRANCH = os.environ.get("GITHUB_BRANCH", "main").strip()
 
 
-def garantir_estrutura():
-    os.makedirs(UPLOADS_DIR, exist_ok=True)
-    if not os.path.exists(DATA_FILE):
-        with open(DATA_FILE, "w", encoding="utf-8") as f:
-            json.dump(DEFAULT_DATA, f, ensure_ascii=False, indent=2)
+def ler_dados_locais():
+    if os.path.exists(DADOS_PATH):
+        with open(DADOS_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"banner": {}, "stores": [], "products": []}
 
 
-def ler_dados():
-    garantir_estrutura()
-    try:
-        with open(DATA_FILE, "r", encoding="utf-8") as f:
-            dados = json.load(f)
-        if not isinstance(dados, dict):
-            return dict(DEFAULT_DATA)
-        dados.setdefault("produtos", [])
-        dados.setdefault("categorias", list(DEFAULT_DATA["categorias"]))
-        dados.setdefault("atualizado_em", "")
-        return dados
-    except Exception:
-        return dict(DEFAULT_DATA)
-
-
-def guardar_dados(dados):
-    garantir_estrutura()
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
+def escrever_dados_locais(dados):
+    with open(DADOS_PATH, "w", encoding="utf-8") as f:
         json.dump(dados, f, ensure_ascii=False, indent=2)
 
 
-def guardar_imagem_data_url(data_url):
-    if not isinstance(data_url, str) or not data_url.startswith("data:"):
-        return data_url
-    match = re.match(r"^data:image/([a-zA-Z0-9+.-]+);base64,(.+)$", data_url, re.DOTALL)
-    if not match:
-        return data_url
+def github_api_request(method, path, payload=None):
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{path}"
+    if method == "GET":
+        url += f"?ref={GITHUB_BRANCH}"
 
-    ext = match.group(1).lower()
-    if ext == "jpeg":
-        ext = "jpg"
-    ext = re.sub(r"[^a-z0-9]", "", ext) or "png"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "PrecoCerto-Server",
+    }
+    if GITHUB_TOKEN:
+        headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
 
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        raw = base64.b64decode(match.group(2), validate=True)
-    except Exception:
-        return data_url
-
-    os.makedirs(UPLOADS_DIR, exist_ok=True)
-    nome = f"{uuid.uuid4().hex}.{ext}"
-    caminho = os.path.join(UPLOADS_DIR, nome)
-    with open(caminho, "wb") as f:
-        f.write(raw)
-    return f"/uploads/{nome}"
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        if e.code == 404 and method == "GET":
+            return None
+        corpo = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Erro GitHub API ({e.code}): {corpo}")
 
 
-def normalizar_payload(payload):
-    if isinstance(payload, list):
-        atual = ler_dados()
-        atual["produtos"] = [
-            {
-                **item,
-                "imagem": guardar_imagem_data_url(item.get("imagem", ""))
-            } if isinstance(item, dict) else item
-            for item in payload
-        ]
-        return atual
+def github_put_file(path, raw_bytes, mensagem):
+    if not GITHUB_TOKEN or not GITHUB_REPO:
+        return False
 
-    if not isinstance(payload, dict):
-        return ler_dados()
+    atual = github_api_request("GET", path)
+    sha = atual.get("sha") if isinstance(atual, dict) else None
 
-    atual = ler_dados()
-    if "produtos" in payload and isinstance(payload["produtos"], list):
-        produtos_limpos = []
-        for item in payload["produtos"]:
-            if isinstance(item, dict):
-                copia = dict(item)
-                if "imagem" in copia:
-                    copia["imagem"] = guardar_imagem_data_url(copia.get("imagem", ""))
-                produtos_limpos.append(copia)
+    payload = {
+        "message": mensagem,
+        "content": base64.b64encode(raw_bytes).decode("ascii"),
+        "branch": GITHUB_BRANCH,
+    }
+    if sha:
+        payload["sha"] = sha
+
+    github_api_request("PUT", path, payload)
+    return True
+
+
+def processar_imagens_base64(dados):
+    """Converte imagens data:image/... em ficheiros uploads/... no GitHub e guarda o link em imgUrl."""
+    produtos = dados.get("products", [])
+    for prod in produtos:
+        img = (prod.get("imgUrl") or "").strip()
+        if img.startswith("data:image/") and ";base64," in img:
+            cabecalho, b64_dados = img.split(";base64,", 1)
+            ext = "jpg"
+            if "png" in cabecalho:
+                ext = "png"
+            elif "webp" in cabecalho:
+                ext = "webp"
+
+            raw_bytes = base64.b64decode(b64_dados)
+            nome_arq = f"prod_{prod.get('id', int(time.time() * 1000))}_{int(time.time())}.{ext}"
+            caminho_repo = f"uploads/{nome_arq}"
+
+            os.makedirs("uploads", exist_ok=True)
+            with open(caminho_repo, "wb") as img_f:
+                img_f.write(raw_bytes)
+
+            if GITHUB_TOKEN and GITHUB_REPO:
+                github_put_file(caminho_repo, raw_bytes, f"Adiciona imagem {nome_arq}")
+                prod["imgUrl"] = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{GITHUB_BRANCH}/{caminho_repo}"
             else:
-                produtos_limpos.append(item)
-        atual["produtos"] = produtos_limpos
+                prod["imgUrl"] = f"/{caminho_repo}"
 
-    if "categorias" in payload and isinstance(payload["categorias"], list):
-        atual["categorias"] = payload["categorias"]
-
-    if "atualizado_em" in payload:
-        atual["atualizado_em"] = payload["atualizado_em"]
-
-    return atual
+    return dados
 
 
-class PrecoCertoHandler(SimpleHTTPRequestHandler):
-    def end_headers(self):
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        super().end_headers()
-
-    def do_OPTIONS(self):
-        self.send_response(204)
-        self.end_headers()
-
-    def _enviar_json(self, status_code, obj):
-        corpo = json.dumps(obj, ensure_ascii=False).encode("utf-8")
-        self.send_response(status_code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(corpo)))
-        self.end_headers()
-        self.wfile.write(corpo)
-
-    def _enviar_ficheiro(self, caminho_ficheiro, content_type=None):
-        if not os.path.isfile(caminho_ficheiro):
-            self.send_error(404, "Ficheiro não encontrado")
-            return
-        if not content_type:
-            guessed, _ = mimetypes.guess_type(caminho_ficheiro)
-            content_type = guessed or "application/octet-stream"
-        with open(caminho_ficheiro, "rb") as f:
-            conteudo = f.read()
-        self.send_response(200)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(conteudo)))
-        self.end_headers()
-        self.wfile.write(conteudo)
-
+class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
-        parsed = urlparse(self.path)
-        caminho = parsed.path
-
-        if caminho in ("/", "/index.html"):
-            self._enviar_ficheiro(INDEX_FILE, "text/html; charset=utf-8")
+        if self.path.split("?")[0] == "/api/dados":
+            dados = ler_dados_locais()
+            corpo = json.dumps(dados, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(corpo)))
+            self.end_headers()
+            self.wfile.write(corpo)
             return
-
-        if caminho in ("/api/dados", "/dados", "/api/produtos"):
-            self._enviar_json(200, ler_dados())
-            return
-
-        if caminho.startswith("/uploads/"):
-            nome_seguro = os.path.basename(caminho)
-            ficheiro_upload = os.path.join(UPLOADS_DIR, nome_seguro)
-            self._enviar_ficheiro(ficheiro_upload)
-            return
-
-        relativo = caminho.lstrip("/")
-        alvo = os.path.abspath(os.path.join(BASE_DIR, relativo))
-        if alvo.startswith(BASE_DIR) and os.path.isfile(alvo):
-            self._enviar_ficheiro(alvo)
-            return
-
-        self.send_error(404, "Página não encontrada")
-
-    def _processar_guardado(self):
-        tamanho = int(self.headers.get("Content-Length", "0"))
-        corpo_bruto = self.rfile.read(tamanho)
-        try:
-            payload = json.loads(corpo_bruto.decode("utf-8"))
-        except Exception:
-            self._enviar_json(400, {"ok": False, "erro": "JSON inválido"})
-            return
-
-        dados_atualizados = normalizar_payload(payload)
-        guardar_dados(dados_atualizados)
-        self._enviar_json(200, {"ok": True, "dados": dados_atualizados})
+        super().do_GET()
 
     def do_POST(self):
-        parsed = urlparse(self.path)
-        if parsed.path in ("/api/dados", "/dados", "/api/guardar", "/guardar"):
-            self._processar_guardado()
+        if self.path.split("?")[0] == "/api/dados":
+            tamanho = int(self.headers.get("Content-Length", "0"))
+            bruto = self.rfile.read(tamanho)
+            try:
+                dados = json.loads(bruto.decode("utf-8"))
+                dados = processar_imagens_base64(dados)
+                escrever_dados_locais(dados)
+
+                if GITHUB_TOKEN and GITHUB_REPO:
+                    conteudo_json = json.dumps(dados, ensure_ascii=False, indent=2).encode("utf-8")
+                    github_put_file(DADOS_PATH, conteudo_json, "Atualiza dados.json via PreçoCerto")
+
+                corpo = json.dumps(dados, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(corpo)))
+                self.end_headers()
+                self.wfile.write(corpo)
+            except Exception as e:
+                erro = json.dumps({"erro": str(e)}, ensure_ascii=False).encode("utf-8")
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(erro)))
+                self.end_headers()
+                self.wfile.write(erro)
             return
-        self.send_error(404, "Rota não encontrada")
 
-    def do_PUT(self):
-        parsed = urlparse(self.path)
-        if parsed.path in ("/api/dados", "/dados", "/api/guardar", "/guardar"):
-            self._processar_guardado()
-            return
-        self.send_error(404, "Rota não encontrada")
-
-    def log_message(self, format, *args):
-        print(f"[PreçoCerto] {self.address_string()} - {format % args}")
-
-
-def main():
-    garantir_estrutura()
-    servidor = ThreadingHTTPServer((HOST, PORT), PrecoCertoHandler)
-    print(f"Servidor PrecoCerto ativo em http://localhost:{PORT}")
-    try:
-        servidor.serve_forever()
-    except KeyboardInterrupt:
-        print("\nServidor encerrado.")
-    finally:
-        servidor.server_close()
+        self.send_response(404)
+        self.end_headers()
 
 
 if __name__ == "__main__":
-    main()
+    print(f"Servidor a correr em http://0.0.0.0:{PORT}")
+    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
