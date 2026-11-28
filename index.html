@@ -318,9 +318,8 @@
       display: block;
     }
 
-    /* Banner em destaque e legível */
     .banner-mini {
-      padding: 16px 18px;
+      padding: 18px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
@@ -338,9 +337,9 @@
     }
 
     .banner-mini-img {
-      width: 240px;
+      width: 280px;
       max-width: 100%;
-      height: 120px;
+      height: 140px;
       border-radius: 12px;
       object-fit: cover;
       border: 1px solid var(--border);
@@ -349,13 +348,13 @@
     }
 
     .banner-title {
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       font-weight: 900;
       color: var(--ink);
     }
 
     .banner-sub {
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: 700;
       color: var(--muted);
     }
@@ -407,7 +406,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      margin-bottom: 28px; /* abaixa a grelha de produtos */
+      margin-bottom: 30px;
       display: grid;
       grid-template-columns: 2fr 1fr auto;
       gap: 12px;
@@ -544,21 +543,6 @@
       gap: 6px;
     }
 
-    .best-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      width: fit-content;
-      background: var(--green);
-      color: #FFFFFF;
-      font-size: 0.94rem;
-      font-weight: 900;
-      padding: 4px 12px;
-      border-radius: 999px;
-      animation: bestPriceIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both,
-                 bestPricePulse 2.1s ease-in-out 0.45s infinite;
-    }
-
     .disc-tag {
       display: inline-flex;
       align-items: center;
@@ -607,23 +591,11 @@
       text-decoration: line-through;
     }
 
-    .compare-note {
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: var(--green);
-      background: rgba(22, 163, 74, 0.1);
-      padding: 7px 11px;
-      border-radius: 8px;
-    }
-
     .val-info {
       font-size: 0.95rem;
       font-weight: 800;
       color: var(--muted);
     }
-
-    .val-info.soon { color: var(--warn); }
-    .val-info.expired { color: var(--danger); }
 
     .store-status {
       font-size: 1.04rem;
@@ -795,15 +767,6 @@
 
     .row:last-child { border-bottom: none; }
 
-    .admin-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-soft);
-    }
-
     .thumb {
       width: 58px;
       height: 58px;
@@ -816,6 +779,7 @@
     }
 
     .err { color: var(--danger); font-size: 1.02rem; font-weight: 800; margin-top: 8px; }
+    .ok-msg { color: var(--green); font-size: 0.98rem; font-weight: 800; margin-top: 8px; }
     .hidden { display: none !important; }
 
     @media (max-width: 640px) {
@@ -830,7 +794,7 @@
       .grid { grid-template-columns: 1fr; gap: 14px; }
       .img-wrap { height: 195px; }
       .hook-card { flex: 0 0 220px; }
-      .banner-mini-img { width: 100%; height: 135px; }
+      .banner-mini-img { width: 100%; height: 145px; }
       .panel { padding: 16px; }
       .modal-card { padding: 18px; }
     }
@@ -849,6 +813,7 @@
         <button type="button" class="nav-btn active" id="btnVitrine" onclick="showSection('vitrine')">Produtos</button>
         <button type="button" class="nav-btn" id="btnLoja" onclick="openLoja()">Minha Loja</button>
         <button type="button" class="nav-btn" id="btnTema" onclick="toggleTema()">Modo Escuro</button>
+        <button type="button" class="nav-btn admin-btn" id="btnAcessoAdmin" onclick="openAdmin()">Admin</button>
         <button type="button" class="nav-btn admin-btn hidden" id="btnVoltarAdmin" onclick="openAdmin()">Voltar ao Admin</button>
         <button type="button" class="nav-btn hidden" id="btnSair" onclick="sair()">Sair</button>
       </div>
@@ -1027,6 +992,7 @@
           </div>
         </div>
         <button type="button" class="btn-blue" onclick="addProduto()">Guardar Produto</button>
+        <div class="ok-msg" id="msgLoja"></div>
       </div>
 
       <div class="panel">
@@ -1040,11 +1006,11 @@
         <h2>Acesso Admin</h2>
         <div class="field">
           <label for="admEmail">E-mail</label>
-          <input type="email" id="admEmail" autocomplete="username" />
+          <input type="email" id="admEmail" autocomplete="username" placeholder="lisandroluissemedo@gmail.com" />
         </div>
         <div class="field">
           <label for="admPin">PIN</label>
-          <input type="password" id="admPin" autocomplete="current-password" onkeydown="if(event.key==='Enter') loginAdmin()" />
+          <input type="password" id="admPin" autocomplete="current-password" placeholder="semedo moreno" onkeydown="if(event.key==='Enter') loginAdmin()" />
         </div>
         <button type="button" class="btn-blue" onclick="loginAdmin()">Entrar</button>
         <div class="err" id="errAdmin"></div>
@@ -1055,9 +1021,13 @@
       <div class="panel">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h2 style="margin:0;">Painel do Administrador</h2>
-          <button type="button" class="btn-sm" onclick="reporExemplos()">Repor exemplos</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-blue" onclick="persistirEstado()">Guardar no Servidor</button>
+            <button type="button" class="btn-sm" onclick="reporExemplos()">Repor exemplos</button>
+          </div>
         </div>
         <div id="admStats" style="margin-top:10px; font-weight:700;"></div>
+        <div class="ok-msg" id="msgAdmin"></div>
       </div>
 
       <div class="panel">
@@ -1073,7 +1043,7 @@
           </div>
           <div class="field">
             <label for="admBUrl">Link da imagem do banner</label>
-            <input type="text" id="admBUrl" placeholder="https://..." />
+            <input type="text" id="admBUrl" placeholder="https://... ou /uploads/banner.jpg" />
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1095,11 +1065,35 @@
   </main>
 
   <script>
+    const ADMIN_EMAIL = "lisandroluissemedo@gmail.com";
+    const ADMIN_PIN = "semedo moreno";
+
+    const EXEMPLOS = {
+      banner: {
+        titulo: "PreçoCerto — Produtos e Lojas",
+        subtitulo: "Compara preços em lojas abertas agora e poupa nas tuas compras.",
+        imagem: ""
+      },
+      lojas: [
+        { id: "L1", nome: "Super-Bairro Terra Branca", bairro: "Terra Branca", abre: "07:30", fecha: "22:00", wpp: "2389900001", codigo: "LOJA1", aberta: true },
+        { id: "L2", nome: "Mercearia Central", bairro: "Platô", abre: "08:00", fecha: "20:30", wpp: "2389900002", codigo: "LOJA2", aberta: true },
+        { id: "L3", nome: "Mercearia Sol Dia", bairro: "Achada Santo António", abre: "08:00", fecha: "21:00", wpp: "2389900003", codigo: "LOJA3", aberta: true },
+        { id: "L4", nome: "Mini-Mercado Popular", bairro: "Palmarenjo", abre: "09:00", fecha: "19:00", wpp: "2389900004", codigo: "LOJA4", aberta: false }
+      ],
+      produtos: [
+        { id: "P1", nome: "Pasta de Dentes Fresh", categoria: "Higiene", preco: 95, precoAntigo: 120, validade: "2028-01-12", lojaId: "L1", loja: "Super-Bairro Terra Branca", descricao: "Proteção diária com menta fresca.", imagem: "" },
+        { id: "P2", nome: "Arroz Branco Biju 5kg", categoria: "Mercearia", preco: 120, precoAntigo: 0, validade: "2027-05-10", lojaId: "L2", loja: "Mercearia Central", descricao: "Arroz branco selecionado em embalagem de 5kg.", imagem: "" },
+        { id: "P3", nome: "Sabonete Líquido Higiene", categoria: "Higiene", preco: 140, precoAntigo: 165, validade: "2027-08-15", lojaId: "L2", loja: "Mercearia Central", descricao: "Limpeza suave para as mãos e corpo.", imagem: "" },
+        { id: "P4", nome: "Papa Nutribom", categoria: "Outros", preco: 150, precoAntigo: 0, validade: "2029-10-02", lojaId: "L3", loja: "Mercearia Sol Dia", descricao: "Refeição prática e nutritiva.", imagem: "" }
+      ]
+    };
+
     let estado = { lojas: [], produtos: [], banner: {} };
     let hookAtual = "ofertas";
     let categoriaAtual = "Todos";
     let lojaAtiva = null;
     let adminLogado = false;
+    let produtoFotoRapidaId = null;
 
     function toggleTema() {
       document.body.classList.toggle("dark");
@@ -1110,9 +1104,17 @@
     }
 
     function showSection(sec) {
-      ["secVitrine", "secAcesso", "secLoja", "secAdminLogin", "secAdmin"].forEach((id) => {
+      const mapa = {
+        vitrine: "secVitrine",
+        acesso: "secAcesso",
+        loja: "secLoja",
+        adminLogin: "secAdminLogin",
+        admin: "secAdmin"
+      };
+      const alvo = mapa[sec] || "secVitrine";
+      Object.values(mapa).forEach((id) => {
         const el = document.getElementById(id);
-        if (el) el.classList.toggle("hidden", id !== "sec" + sec.charAt(0).toUpperCase() + sec.slice(1));
+        if (el) el.classList.toggle("hidden", id !== alvo);
       });
       document.getElementById("btnVitrine")?.classList.toggle("active", sec === "vitrine");
       document.getElementById("btnLoja")?.classList.toggle("active", sec === "loja" || sec === "acesso");
@@ -1120,10 +1122,50 @@
 
     function openLoja() {
       showSection(lojaAtiva ? "loja" : "acesso");
+      if (lojaAtiva) renderLoja();
     }
 
     function openAdmin() {
-      showSection(adminLogado ? "admin" : "adminLogin");
+      if (adminLogado) {
+        renderAdmin();
+        showSection("admin");
+      } else {
+        showSection("adminLogin");
+      }
+    }
+
+    function normalizarTexto(val) {
+      return (val || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function loginAdmin() {
+      const email = normalizarTexto(document.getElementById("admEmail")?.value);
+      const pin = normalizarTexto(document.getElementById("admPin")?.value);
+      const err = document.getElementById("errAdmin");
+
+      if (email !== normalizarTexto(ADMIN_EMAIL) || pin !== normalizarTexto(ADMIN_PIN)) {
+        if (err) err.textContent = "E-mail ou PIN incorreto.";
+        return;
+      }
+
+      adminLogado = true;
+      if (err) err.textContent = "";
+      document.getElementById("sessionInfo").textContent = "Admin ativo";
+      document.getElementById("btnAcessoAdmin")?.classList.add("hidden");
+      document.getElementById("btnVoltarAdmin")?.classList.remove("hidden");
+      document.getElementById("btnSair")?.classList.remove("hidden");
+      renderAdmin();
+      showSection("admin");
+    }
+
+    function sair() {
+      adminLogado = false;
+      lojaAtiva = null;
+      document.getElementById("sessionInfo").textContent = "";
+      document.getElementById("btnAcessoAdmin")?.classList.remove("hidden");
+      document.getElementById("btnVoltarAdmin")?.classList.add("hidden");
+      document.getElementById("btnSair")?.classList.add("hidden");
+      showSection("vitrine");
     }
 
     function selecionarGancho(hook) {
@@ -1151,24 +1193,57 @@
           </div>
         </div>
       `).join("");
-      setTimeout(renderVitrine, 180);
+      setTimeout(renderVitrine, 160);
+    }
+
+    function getProdutosPorGancho() {
+      const lista = [...(estado.produtos || [])];
+      if (hookAtual === "ofertas") {
+        const comDesc = lista.filter((p) => Number(p.precoAntigo) > Number(p.preco));
+        return comDesc.length ? comDesc : lista;
+      }
+      if (hookAtual === "baratos") {
+        return lista.sort((a, b) => Number(a.preco || 0) - Number(b.preco || 0));
+      }
+      return lista.reverse();
     }
 
     function renderCarrossel() {
       const track = document.getElementById("hookCarrossel");
       if (!track) return;
-      const lista = estado.produtos || [];
+      const lista = getProdutosPorGancho();
       if (!lista.length) {
         track.innerHTML = `<div style="color:var(--muted); font-weight:700;">Sem produtos em destaque de momento.</div>`;
         return;
       }
       track.innerHTML = lista.slice(0, 8).map((p) => `
         <div class="hook-card" onclick="abrirDetalhe('${p.id || ""}')">
-          <div class="hook-thumb">${p.imagem ? `<img src="${p.imagem}" alt="${p.nome || ""}" />` : ""}</div>
+          <div class="hook-thumb">${p.imagem ? `<img src="${p.imagem}" alt="${p.nome || ""}" />` : `<span style="color:var(--muted); font-weight:800;">Sem foto</span>`}</div>
           <div style="font-weight:900;">${p.nome || "Produto"}</div>
           <div style="font-weight:900; color:var(--blue);">${p.preco ? p.preco + "$00" : ""}</div>
         </div>
       `).join("");
+    }
+
+    function preencherSelectLojas() {
+      const sel = document.getElementById("filtroLoja");
+      if (!sel) return;
+      const atual = sel.value;
+      sel.innerHTML = `<option value="all">Todas as lojas</option>` + (estado.lojas || []).map((l) => `
+        <option value="${l.id}">${l.nome}</option>
+      `).join("");
+      if ([...sel.options].some((o) => o.value === atual)) sel.value = atual;
+    }
+
+    function lojaEstaAberta(loja) {
+      if (!loja) return true;
+      return loja.aberta !== false;
+    }
+
+    function atualizarContadorLojas() {
+      const abertas = (estado.lojas || []).filter((l) => lojaEstaAberta(l)).length;
+      const contador = document.getElementById("lojasAbertasContador");
+      if (contador) contador.textContent = `${abertas} ${abertas === 1 ? "loja aberta agora" : "lojas abertas agora"}`;
     }
 
     function renderVitrine() {
@@ -1176,48 +1251,76 @@
       if (!grid) return;
       const termo = (document.getElementById("busca")?.value || "").trim().toLowerCase();
       const lojaSel = document.getElementById("filtroLoja")?.value || "all";
+      const soAbertas = Boolean(document.getElementById("soAbertas")?.checked);
 
       const filtrados = (estado.produtos || []).filter((p) => {
+        const lojaObj = (estado.lojas || []).find((l) => l.id === p.lojaId || l.nome === p.loja);
+        const aberta = lojaEstaAberta(lojaObj);
         const nomeOk = !termo || (p.nome || "").toLowerCase().includes(termo);
-        const catOk = categoriaAtual === "Todos" || categoriaAtual === "Descontos" || categoriaAtual === "Validade" || (p.categoria === categoriaAtual);
-        const lojaOk = lojaSel === "all" || (p.lojaId === lojaSel || p.loja === lojaSel);
-        return nomeOk && catOk && lojaOk;
+        const catOk =
+          categoriaAtual === "Todos" ||
+          (categoriaAtual === "Descontos" && Number(p.precoAntigo) > Number(p.preco)) ||
+          (categoriaAtual === "Validade" && Boolean(p.validade)) ||
+          p.categoria === categoriaAtual;
+        const lojaOk = lojaSel === "all" || p.lojaId === lojaSel || lojaObj?.id === lojaSel;
+        const abertaOk = !soAbertas || aberta;
+        return nomeOk && catOk && lojaOk && abertaOk;
       });
 
       if (!filtrados.length) {
-        grid.innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">Nenhum produto encontrado.</div>`;
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center;">Nenhum produto encontrado com esses filtros.</div>`;
         return;
       }
 
-      grid.innerHTML = filtrados.map((p) => `
-        <article class="card" onclick="abrirDetalhe('${p.id || ""}')">
-          <div class="img-wrap">${p.imagem ? `<img src="${p.imagem}" alt="${p.nome || ""}" />` : ""}</div>
-          <div class="card-body">
-            <div class="card-badges">
-              ${p.categoria ? `<span class="cat-pill">${p.categoria}</span>` : ""}
+      grid.innerHTML = filtrados.map((p) => {
+        const lojaObj = (estado.lojas || []).find((l) => l.id === p.lojaId || l.nome === p.loja);
+        const aberta = lojaEstaAberta(lojaObj);
+        const temDesc = Number(p.precoAntigo) > Number(p.preco);
+        return `
+          <article class="card" onclick="abrirDetalhe('${p.id || ""}')">
+            <div class="img-wrap">${p.imagem ? `<img src="${p.imagem}" alt="${p.nome || ""}" />` : `<span style="color:var(--muted); font-weight:800;">Sem imagem</span>`}</div>
+            <div class="card-body">
+              <div class="card-badges">
+                ${p.categoria ? `<span class="cat-pill">${p.categoria}</span>` : ""}
+                ${temDesc ? `<span class="disc-tag">Desconto</span>` : ""}
+              </div>
+              <div class="prod-name">${p.nome || "Produto"}</div>
+              <div class="price-row">
+                <span class="prod-price">${p.preco ? p.preco + "$00" : ""}</span>
+                ${temDesc ? `<span class="prod-old-price">${p.precoAntigo}$00</span>` : ""}
+              </div>
+              ${p.validade ? `<div class="val-info">Validade: ${p.validade}</div>` : ""}
+              <div class="val-info">${p.loja || lojaObj?.nome || "Loja"}</div>
+              <div class="store-status ${aberta ? "open" : "closed"}">${aberta ? "Loja aberta agora" : "Loja fechada"}</div>
             </div>
-            <div class="prod-name">${p.nome || "Produto"}</div>
-            <div class="price-row">
-              <span class="prod-price">${p.preco ? p.preco + "$00" : ""}</span>
-              ${p.precoAntigo ? `<span class="prod-old-price">${p.precoAntigo}$00</span>` : ""}
-            </div>
-            ${p.loja ? `<div class="val-info">${p.loja}</div>` : ""}
-          </div>
-        </article>
-      `).join("");
+          </article>
+        `;
+      }).join("");
     }
 
     function abrirDetalhe(id) {
       const p = (estado.produtos || []).find((item) => String(item.id) === String(id));
       if (!p) return;
+      const lojaObj = (estado.lojas || []).find((l) => l.id === p.lojaId || l.nome === p.loja);
       document.getElementById("modalTitulo").textContent = p.nome || "Produto";
-      document.getElementById("modalImg").src = p.imagem || "";
+      const img = document.getElementById("modalImg");
+      img.src = p.imagem || "";
+      img.style.display = p.imagem ? "block" : "none";
       document.getElementById("modalDescricao").textContent = p.descricao || "Sem descrição adicional.";
       document.getElementById("modalMeta").innerHTML = `
         <div><strong>Preço:</strong> ${p.preco ? p.preco + "$00" : "—"}</div>
-        <div><strong>Loja:</strong> ${p.loja || "—"}</div>
+        <div><strong>Loja:</strong> ${p.loja || lojaObj?.nome || "—"}</div>
+        ${lojaObj?.bairro ? `<div><strong>Bairro:</strong> ${lojaObj.bairro}</div>` : ""}
         ${p.validade ? `<div><strong>Validade:</strong> ${p.validade}</div>` : ""}
       `;
+      const wppNum = (lojaObj?.wpp || "").replace(/\D/g, "");
+      const wppLink = document.getElementById("modalWpp");
+      if (wppNum) {
+        wppLink.href = `https://wa.me/${wppNum}?text=${encodeURIComponent("Olá, vi o produto " + (p.nome || "") + " no PreçoCerto.")}`;
+        wppLink.classList.remove("hidden");
+      } else {
+        wppLink.classList.add("hidden");
+      }
       document.getElementById("modalProduto").classList.remove("hidden");
     }
 
@@ -1231,9 +1334,19 @@
 
     function atualizarBannerView() {
       const b = estado.banner || {};
-      if (b.titulo) document.getElementById("bannerTituloView").textContent = b.titulo;
-      if (b.subtitulo) document.getElementById("bannerSubView").textContent = b.subtitulo;
-      if (b.imagem) document.getElementById("bannerImgView").src = b.imagem;
+      const titulo = b.titulo || EXEMPLOS.banner.titulo;
+      const sub = b.subtitulo || EXEMPLOS.banner.subtitulo;
+      const imgEl = document.getElementById("bannerImgView");
+      document.getElementById("bannerTituloView").textContent = titulo;
+      document.getElementById("bannerSubView").textContent = sub;
+      if (imgEl) {
+        if (b.imagem) {
+          imgEl.src = b.imagem;
+          imgEl.classList.remove("hidden");
+        } else {
+          imgEl.classList.add("hidden");
+        }
+      }
     }
 
     function pedirBannerFoto() {
@@ -1246,6 +1359,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         estado.banner = { ...(estado.banner || {}), imagem: reader.result };
+        document.getElementById("admBUrl").value = reader.result;
         atualizarBannerView();
       };
       reader.readAsDataURL(file);
@@ -1253,12 +1367,259 @@
 
     function admGuardarBanner() {
       estado.banner = {
-        titulo: document.getElementById("admBTitulo")?.value || "PreçoCerto — Produtos e Lojas",
-        subtitulo: document.getElementById("admBSub")?.value || "Encontra o menor preço e vê se a loja está aberta agora.",
-        imagem: document.getElementById("admBUrl")?.value || estado.banner?.imagem || ""
+        titulo: (document.getElementById("admBTitulo")?.value || "").trim() || EXEMPLOS.banner.titulo,
+        subtitulo: (document.getElementById("admBSub")?.value || "").trim() || EXEMPLOS.banner.subtitulo,
+        imagem: (document.getElementById("admBUrl")?.value || "").trim() || estado.banner?.imagem || ""
       };
       atualizarBannerView();
+      document.getElementById("msgAdmin").textContent = "Banner atualizado. Clica em 'Guardar no Servidor' para gravar.";
     }
+
+    function criarLoja() {
+      const nome = (document.getElementById("lojaNome")?.value || "").trim();
+      const bairro = (document.getElementById("lojaBairro")?.value || "").trim();
+      const abre = document.getElementById("lojaAbre")?.value || "08:00";
+      const fecha = document.getElementById("lojaFecha")?.value || "20:00";
+      const wpp = (document.getElementById("lojaWpp")?.value || "").trim();
+      const codigo = ((document.getElementById("lojaCod")?.value || "").trim() || ("LOJA" + Math.floor(100 + Math.random() * 900))).toUpperCase();
+      const err = document.getElementById("errCriar");
+      if (!nome) {
+        if (err) err.textContent = "Escreve o nome da loja.";
+        return;
+      }
+      if (err) err.textContent = "";
+      const nova = { id: "L" + Date.now(), nome, bairro, abre, fecha, wpp, codigo, aberta: true };
+      estado.lojas.push(nova);
+      lojaAtiva = nova;
+      document.getElementById("sessionInfo").textContent = `Loja: ${nova.nome} (${nova.codigo})`;
+      document.getElementById("btnSair")?.classList.remove("hidden");
+      preencherSelectLojas();
+      atualizarContadorLojas();
+      renderLoja();
+      showSection("loja");
+    }
+
+    function entrarLoja() {
+      const cod = (document.getElementById("codEntrar")?.value || "").trim().toUpperCase();
+      const err = document.getElementById("errEntrar");
+      const encontrada = (estado.lojas || []).find((l) => (l.codigo || "").toUpperCase() === cod);
+      if (!encontrada) {
+        if (err) err.textContent = "Código de loja não encontrado.";
+        return;
+      }
+      if (err) err.textContent = "";
+      lojaAtiva = encontrada;
+      document.getElementById("sessionInfo").textContent = `Loja: ${encontrada.nome} (${encontrada.codigo})`;
+      document.getElementById("btnSair")?.classList.remove("hidden");
+      renderLoja();
+      showSection("loja");
+    }
+
+    function alternarAbertaLoja(id) {
+      const loja = (estado.lojas || []).find((l) => l.id === id);
+      if (!loja) return;
+      loja.aberta = !lojaEstaAberta(loja);
+      atualizarContadorLojas();
+      renderLoja();
+      renderVitrine();
+      if (adminLogado) renderAdmin();
+    }
+
+    function addProduto() {
+      if (!lojaAtiva) return;
+      const nome = (document.getElementById("pNome")?.value || "").trim();
+      const categoria = document.getElementById("pCat")?.value || "Outros";
+      const preco = Number(document.getElementById("pPreco")?.value || 0);
+      const precoAntigo = Number(document.getElementById("pPrecoAntigo")?.value || 0);
+      const validade = document.getElementById("pValidade")?.value || "";
+      const descricao = (document.getElementById("pDesc")?.value || "").trim();
+      const url = (document.getElementById("pUrl")?.value || "").trim();
+      const file = document.getElementById("pFile")?.files?.[0];
+      const msg = document.getElementById("msgLoja");
+
+      if (!nome || !preco) {
+        if (msg) msg.textContent = "Preenche pelo menos o nome e o preço do produto.";
+        return;
+      }
+
+      const salvarItem = (imagem) => {
+        estado.produtos.push({
+          id: "P" + Date.now(),
+          nome,
+          categoria,
+          preco,
+          precoAntigo,
+          validade,
+          descricao,
+          imagem,
+          lojaId: lojaAtiva.id,
+          loja: lojaAtiva.nome
+        });
+        document.getElementById("pNome").value = "";
+        document.getElementById("pPreco").value = "";
+        document.getElementById("pPrecoAntigo").value = "";
+        document.getElementById("pValidade").value = "";
+        document.getElementById("pDesc").value = "";
+        document.getElementById("pUrl").value = "";
+        if (document.getElementById("pFile")) document.getElementById("pFile").value = "";
+        if (msg) msg.textContent = "Produto adicionado à loja.";
+        renderLoja();
+        renderCarrossel();
+        renderVitrine();
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => salvarItem(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        salvarItem(url);
+      }
+    }
+
+    function pedirFotoRapida(id) {
+      produtoFotoRapidaId = id;
+      document.getElementById("fotoRapidaInput")?.click();
+    }
+
+    function onFotoRapida(event) {
+      const file = event.target.files?.[0];
+      if (!file || !produtoFotoRapidaId) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const p = (estado.produtos || []).find((item) => String(item.id) === String(produtoFotoRapidaId));
+        if (p) {
+          p.imagem = reader.result;
+          renderVitrine();
+          renderCarrossel();
+          if (adminLogado) renderAdmin();
+          if (lojaAtiva) renderLoja();
+        }
+        produtoFotoRapidaId = null;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function apagarProduto(id) {
+      estado.produtos = (estado.produtos || []).filter((p) => String(p.id) !== String(id));
+      renderLoja();
+      renderCarrossel();
+      renderVitrine();
+      if (adminLogado) renderAdmin();
+    }
+
+    function renderLoja() {
+      if (!lojaAtiva) return;
+      document.getElementById("tituloLoja").textContent = `Gestão — ${lojaAtiva.nome}`;
+      document.getElementById("estadoLojaBox").innerHTML = `
+        <div class="row">
+          <div>
+            <strong>Código:</strong> ${lojaAtiva.codigo || "—"} |
+            <strong>Bairro:</strong> ${lojaAtiva.bairro || "—"} |
+            <strong>Estado:</strong> ${lojaEstaAberta(lojaAtiva) ? "Aberta" : "Fechada"}
+          </div>
+          <button type="button" class="btn-sm" onclick="alternarAbertaLoja('${lojaAtiva.id}')">
+            ${lojaEstaAberta(lojaAtiva) ? "Marcar como Fechada" : "Marcar como Aberta"}
+          </button>
+        </div>
+      `;
+      const meus = (estado.produtos || []).filter((p) => p.lojaId === lojaAtiva.id || p.loja === lojaAtiva.nome);
+      document.getElementById("listaProdLoja").innerHTML = meus.length ? meus.map((p) => `
+        <div class="row">
+          <div style="display:flex; align-items:center; gap:12px;">
+            ${p.imagem ? `<img class="thumb" src="${p.imagem}" alt="${p.nome}" />` : ""}
+            <div>
+              <strong>${p.nome}</strong> — <span style="color:var(--blue); font-weight:900;">${p.preco}$00</span>
+              <div style="font-size:0.9rem; color:var(--muted);">${p.categoria || ""}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-sm" onclick="pedirFotoRapida('${p.id}')">Foto</button>
+            <button type="button" class="btn-sm btn-danger" onclick="apagarProduto('${p.id}')">Apagar</button>
+          </div>
+        </div>
+      `).join("") : `<div style="color:var(--muted); font-weight:700;">Ainda não há produtos nesta loja.</div>`;
+    }
+
+    function renderAdmin() {
+      const b = estado.banner || {};
+      document.getElementById("admBTitulo").value = b.titulo || EXEMPLOS.banner.titulo;
+      document.getElementById("admBSub").value = b.subtitulo || EXEMPLOS.banner.subtitulo;
+      document.getElementById("admBUrl").value = b.imagem || "";
+      document.getElementById("admStats").textContent = `Total de lojas: ${(estado.lojas || []).length} | Total de produtos: ${(estado.produtos || []).length}`;
+
+      document.getElementById("admLojas").innerHTML = (estado.lojas || []).map((l) => `
+        <div class="row">
+          <div>
+            <strong>${l.nome}</strong> (${l.codigo || "sem código"}) — ${l.bairro || "—"}
+          </div>
+          <button type="button" class="btn-sm" onclick="alternarAbertaLoja('${l.id}')">
+            ${lojaEstaAberta(l) ? "Aberta (Fechar)" : "Fechada (Abrir)"}
+          </button>
+        </div>
+      `).join("");
+
+      document.getElementById("admProdutos").innerHTML = (estado.produtos || []).map((p) => `
+        <div class="row">
+          <div style="display:flex; align-items:center; gap:12px;">
+            ${p.imagem ? `<img class="thumb" src="${p.imagem}" alt="${p.nome}" />` : ""}
+            <div>
+              <strong>${p.nome}</strong> — ${p.preco}$00 (${p.loja || "Loja"})
+              <div style="font-size:0.9rem; color:var(--muted);">
+                ${p.categoria || "Outros"}${p.validade ? " | Validade: " + p.validade : ""}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-sm" onclick="pedirFotoRapida('${p.id}')">Foto</button>
+            <button type="button" class="btn-sm btn-danger" onclick="apagarProduto('${p.id}')">Apagar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function persistirEstado() {
+      const msg = document.getElementById("msgAdmin");
+      try {
+        const res = await fetch("/api/salvar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(estado)
+        });
+        if (res.ok) {
+          if (msg) msg.textContent = "Guardado no servidor com sucesso.";
+          return;
+        }
+      } catch (_) {}
+      if (msg) msg.textContent = "Atualizado na sessão atual (verifica a rota /api/salvar no servidor se quiseres gravar direto).";
+    }
+
+    function reporExemplos() {
+      estado = JSON.parse(JSON.stringify(EXEMPLOS));
+      atualizarBannerView();
+      preencherSelectLojas();
+      atualizarContadorLojas();
+      renderCarrossel();
+      renderVitrine();
+      if (adminLogado) renderAdmin();
+      document.getElementById("msgAdmin").textContent = "Dados de exemplo repostos.";
+    }
+
+    let bufferTeclasAdmin = "";
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        openAdmin();
+        return;
+      }
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      bufferTeclasAdmin = (bufferTeclasAdmin + e.key.toLowerCase()).slice(-5);
+      if (bufferTeclasAdmin === "admin") {
+        bufferTeclasAdmin = "";
+        openAdmin();
+      }
+    });
 
     async function iniciar() {
       try {
@@ -1273,10 +1634,12 @@
         }
       } catch (_) {}
 
-      const abertas = (estado.lojas || []).filter((l) => l.aberta !== false).length;
-      const contador = document.getElementById("lojasAbertasContador");
-      if (contador) contador.textContent = `${abertas} ${abertas === 1 ? "loja aberta agora" : "lojas abertas agora"}`;
+      if (!estado.lojas.length && !estado.produtos.length) {
+        estado = JSON.parse(JSON.stringify(EXEMPLOS));
+      }
 
+      preencherSelectLojas();
+      atualizarContadorLojas();
       atualizarBannerView();
       renderCarrossel();
       renderVitrine();
