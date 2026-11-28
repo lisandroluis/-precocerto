@@ -34,6 +34,16 @@
       "closeHour": "22:00",
       "manualStatus": "auto",
       "whatsapp": "2389911003"
+    },
+    {
+      "id": 1795887783212,
+      "code": "EXEMPLODELOJA",
+      "name": "Mercearia Sol dia",
+      "bairro": "Achadinha",
+      "openHour": "08:00",
+      "closeHour": "23:00",
+      "manualStatus": "auto",
+      "whatsapp": "2389911000"
     }
   ],
   "products": [
