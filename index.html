@@ -619,6 +619,12 @@
       width: 100%;
     }
 
+    .img-dual-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .btn-blue {
       background: var(--blue-bright);
       color: #FFFFFF;
@@ -899,6 +905,13 @@
             <label for="lojaCod">Código (opcional)</label>
             <input type="text" id="lojaCod" placeholder="Ex: MINHA1" />
           </div>
+          <div class="field">
+            <label>Imagem da loja (dispositivo ou URL)</label>
+            <div class="img-dual-box">
+              <input type="file" id="lojaImgFile" accept="image/*" />
+              <input type="text" id="lojaImgUrl" placeholder="Ou cole o link/URL da imagem da loja..." />
+            </div>
+          </div>
           <button type="button" class="btn-blue" id="btnCriarLoja">Criar Loja</button>
           <div class="err" id="errCriar"></div>
         </div>
@@ -955,12 +968,11 @@
             <input type="text" id="pDesc" placeholder="Descrição breve" />
           </div>
           <div class="field">
-            <label for="pFile">Foto do dispositivo</label>
-            <input type="file" id="pFile" accept="image/*" />
-          </div>
-          <div class="field">
-            <label for="pUrl">Ou link da foto</label>
-            <input type="text" id="pUrl" placeholder="https://..." />
+            <label>Imagem do produto (dispositivo ou URL)</label>
+            <div class="img-dual-box">
+              <input type="file" id="pFile" accept="image/*" />
+              <input type="text" id="pUrl" placeholder="Ou cole o link/URL da foto..." />
+            </div>
           </div>
         </div>
         <button type="button" class="btn-blue" id="btnAddProdLoja">Guardar Produto</button>
@@ -1014,13 +1026,15 @@
             <input type="text" id="admBSub" />
           </div>
           <div class="field">
-            <label for="admBUrl">URL da imagem para o quadrinho %</label>
-            <input type="text" id="admBUrl" />
+            <label>Imagem do quadrinho % (dispositivo ou URL)</label>
+            <div class="img-dual-box">
+              <input type="file" id="admBannerFile" accept="image/*" />
+              <input type="text" id="admBUrl" placeholder="Ou cole o URL da imagem..." />
+            </div>
           </div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn-blue" id="btnGuardarBanner">Aplicar</button>
-          <button type="button" class="btn-sm" id="btnEscolherBanner">Escolher imagem do dispositivo</button>
           <button type="button" class="btn-sm btn-danger" id="btnRemoverBannerImg">Remover imagem</button>
         </div>
       </div>
@@ -1059,8 +1073,11 @@
             <select id="admPLoja"></select>
           </div>
           <div class="field">
-            <label for="admPImg">URL da foto</label>
-            <input type="text" id="admPImg" />
+            <label>Foto do produto (dispositivo ou URL)</label>
+            <div class="img-dual-box">
+              <input type="file" id="admPFile" accept="image/*" />
+              <input type="text" id="admPImg" placeholder="Ou cole o URL da foto..." />
+            </div>
           </div>
           <div class="field">
             <label for="admPDesc">Descrição</label>
@@ -1085,7 +1102,7 @@
   <script>
     const ADMIN_EMAIL = "lisandroluissemedo@gmail.com";
     const ADMIN_PIN = ["semedo", "moreno"].join("");
-    const STORAGE_KEY = "precocerto_estado_v4";
+    const STORAGE_KEY = "precocerto_estado_v5";
 
     const FRASES_SLIDE = [
       {
@@ -1109,10 +1126,10 @@
         imagem: ""
       },
       lojas: [
-        { id: "L1", nome: "Super-Bairro Terra Branca", bairro: "Terra Branca", abre: "07:30", fecha: "22:00", wpp: "2389900001", codigo: "LOJA1", aberta: true },
-        { id: "L2", nome: "Mercearia Central", bairro: "Platô", abre: "08:00", fecha: "20:30", wpp: "2389900002", codigo: "LOJA2", aberta: true },
-        { id: "L3", nome: "Mercearia Sol Dia", bairro: "Achada Santo António", abre: "08:00", fecha: "21:00", wpp: "2389900003", codigo: "LOJA3", aberta: true },
-        { id: "L4", nome: "Mini-Mercado Popular", bairro: "Palmarenjo", abre: "09:00", fecha: "19:00", wpp: "2389900004", codigo: "LOJA4", aberta: false }
+        { id: "L1", nome: "Super-Bairro Terra Branca", bairro: "Terra Branca", abre: "07:30", fecha: "22:00", wpp: "2389900001", codigo: "LOJA1", aberta: true, imagem: "" },
+        { id: "L2", nome: "Mercearia Central", bairro: "Platô", abre: "08:00", fecha: "20:30", wpp: "2389900002", codigo: "LOJA2", aberta: true, imagem: "" },
+        { id: "L3", nome: "Mercearia Sol Dia", bairro: "Achada Santo António", abre: "08:00", fecha: "21:00", wpp: "2389900003", codigo: "LOJA3", aberta: true, imagem: "" },
+        { id: "L4", nome: "Mini-Mercado Popular", bairro: "Palmarenjo", abre: "09:00", fecha: "19:00", wpp: "2389900004", codigo: "LOJA4", aberta: false, imagem: "" }
       ],
       produtos: [
         { id: "P1", nome: "Pasta de Dentes Fresh", categoria: "Higiene", preco: 95, precoAntigo: 120, validade: "2028-01-12", lojaId: "L1", loja: "Super-Bairro Terra Branca", descricao: "Proteção diária com menta fresca e hálito duradouro.", imagem: "" },
@@ -1130,6 +1147,34 @@
     let produtoFotoRapidaId = null;
     let slideAtual = 0;
     let timerSlide = null;
+
+    function lerImagemInput(fileInput, urlInput, callback) {
+      const file = fileInput?.files?.[0];
+      const url = (urlInput?.value || "").trim();
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => callback(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        callback(url);
+      }
+    }
+
+    function ligarTrocaLive(fileInput, urlInput, onChange) {
+      fileInput?.addEventListener("change", () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (urlInput) urlInput.value = reader.result;
+          onChange(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+      urlInput?.addEventListener("input", () => {
+        onChange((urlInput.value || "").trim());
+      });
+    }
 
     function aplicarSlide(index) {
       slideAtual = ((index % FRASES_SLIDE.length) + FRASES_SLIDE.length) % FRASES_SLIDE.length;
@@ -1452,41 +1497,30 @@
       }
     }
 
-    function pedirBannerFoto() {
-      document.getElementById("bannerFileInput")?.click();
-    }
-
-    function onBannerFile(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        estado.banner = { ...(estado.banner || {}), imagem: reader.result };
-        document.getElementById("admBUrl").value = reader.result;
-        guardarLocal();
-        atualizarBannerView();
-        document.getElementById("msgAdmin").textContent = "Imagem aplicada no quadrinho %.";
-      };
-      reader.readAsDataURL(file);
-    }
-
     function admGuardarBanner() {
       const tituloVal = (document.getElementById("admBTitulo")?.value || "").trim();
       const subVal = (document.getElementById("admBSub")?.value || "").trim();
-      estado.banner = {
-        tituloCustom: tituloVal,
-        subCustom: subVal,
-        imagem: (document.getElementById("admBUrl")?.value || "").trim()
-      };
-      guardarLocal();
-      atualizarBannerView();
-      if (!tituloVal && !subVal) aplicarSlide(slideAtual);
-      document.getElementById("msgAdmin").textContent = "Atualizado.";
+      lerImagemInput(
+        document.getElementById("admBannerFile"),
+        document.getElementById("admBUrl"),
+        (imagem) => {
+          estado.banner = {
+            tituloCustom: tituloVal,
+            subCustom: subVal,
+            imagem
+          };
+          guardarLocal();
+          atualizarBannerView();
+          if (!tituloVal && !subVal) aplicarSlide(slideAtual);
+          document.getElementById("msgAdmin").textContent = "Atualizado.";
+        }
+      );
     }
 
     function removerBannerImg() {
       estado.banner = { ...(estado.banner || {}), imagem: "" };
       document.getElementById("admBUrl").value = "";
+      if (document.getElementById("admBannerFile")) document.getElementById("admBannerFile").value = "";
       guardarLocal();
       atualizarBannerView();
       document.getElementById("msgAdmin").textContent = "Imagem removida.";
@@ -1518,7 +1552,6 @@
       const validade = document.getElementById("admPValidade")?.value || "";
       const lojaId = document.getElementById("admPLoja")?.value || "";
       const lojaObj = (estado.lojas || []).find((l) => l.id === lojaId);
-      const imagem = (document.getElementById("admPImg")?.value || "").trim();
       const descricao = (document.getElementById("admPDesc")?.value || "").trim();
 
       if (!nome || !preco) {
@@ -1526,24 +1559,31 @@
         return;
       }
 
-      estado.produtos.push({
-        id: "P" + Date.now(),
-        nome, categoria, preco, precoAntigo, validade,
-        lojaId: lojaObj?.id || lojaId,
-        loja: lojaObj?.nome || "Loja",
-        imagem, descricao
-      });
+      lerImagemInput(
+        document.getElementById("admPFile"),
+        document.getElementById("admPImg"),
+        (imagem) => {
+          estado.produtos.push({
+            id: "P" + Date.now(),
+            nome, categoria, preco, precoAntigo, validade,
+            lojaId: lojaObj?.id || lojaId,
+            loja: lojaObj?.nome || "Loja",
+            imagem, descricao
+          });
 
-      document.getElementById("admPNome").value = "";
-      document.getElementById("admPPreco").value = "";
-      document.getElementById("admPPrecoAntigo").value = "";
-      document.getElementById("admPValidade").value = "";
-      document.getElementById("admPImg").value = "";
-      document.getElementById("admPDesc").value = "";
-      guardarLocal();
-      document.getElementById("msgAdmin").textContent = "Produto adicionado.";
-      renderAdmin();
-      renderVitrine();
+          document.getElementById("admPNome").value = "";
+          document.getElementById("admPPreco").value = "";
+          document.getElementById("admPPrecoAntigo").value = "";
+          document.getElementById("admPValidade").value = "";
+          document.getElementById("admPImg").value = "";
+          if (document.getElementById("admPFile")) document.getElementById("admPFile").value = "";
+          document.getElementById("admPDesc").value = "";
+          guardarLocal();
+          document.getElementById("msgAdmin").textContent = "Produto adicionado.";
+          renderAdmin();
+          renderVitrine();
+        }
+      );
     }
 
     function editarPrecoAdmin(id, novoPreco) {
@@ -1569,15 +1609,24 @@
         return;
       }
       if (err) err.textContent = "";
-      const nova = { id: "L" + Date.now(), nome, bairro, abre, fecha, wpp, codigo, aberta: true };
-      estado.lojas.push(nova);
-      lojaAtiva = nova;
-      guardarLocal();
-      document.getElementById("btnSair")?.classList.remove("hidden");
-      preencherSelectLojas();
-      atualizarContadorLojas();
-      renderLoja();
-      showSection("loja");
+
+      lerImagemInput(
+        document.getElementById("lojaImgFile"),
+        document.getElementById("lojaImgUrl"),
+        (imagem) => {
+          const nova = { id: "L" + Date.now(), nome, bairro, abre, fecha, wpp, codigo, aberta: true, imagem };
+          estado.lojas.push(nova);
+          lojaAtiva = nova;
+          document.getElementById("lojaImgUrl").value = "";
+          if (document.getElementById("lojaImgFile")) document.getElementById("lojaImgFile").value = "";
+          guardarLocal();
+          document.getElementById("btnSair")?.classList.remove("hidden");
+          preencherSelectLojas();
+          atualizarContadorLojas();
+          renderLoja();
+          showSection("loja");
+        }
+      );
     }
 
     function entrarLoja() {
@@ -1614,8 +1663,6 @@
       const precoAntigo = Number(document.getElementById("pPrecoAntigo")?.value || 0);
       const validade = document.getElementById("pValidade")?.value || "";
       const descricao = (document.getElementById("pDesc")?.value || "").trim();
-      const url = (document.getElementById("pUrl")?.value || "").trim();
-      const file = document.getElementById("pFile")?.files?.[0];
       const msg = document.getElementById("msgLoja");
 
       if (!nome || !preco) {
@@ -1623,31 +1670,27 @@
         return;
       }
 
-      const salvarItem = (imagem) => {
-        estado.produtos.push({
-          id: "P" + Date.now(), nome, categoria, preco, precoAntigo, validade, descricao, imagem,
-          lojaId: lojaAtiva.id, loja: lojaAtiva.nome
-        });
-        document.getElementById("pNome").value = "";
-        document.getElementById("pPreco").value = "";
-        document.getElementById("pPrecoAntigo").value = "";
-        document.getElementById("pValidade").value = "";
-        document.getElementById("pDesc").value = "";
-        document.getElementById("pUrl").value = "";
-        if (document.getElementById("pFile")) document.getElementById("pFile").value = "";
-        guardarLocal();
-        if (msg) msg.textContent = "Produto adicionado.";
-        renderLoja();
-        renderVitrine();
-      };
-
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = () => salvarItem(reader.result);
-        reader.readAsDataURL(file);
-      } else {
-        salvarItem(url);
-      }
+      lerImagemInput(
+        document.getElementById("pFile"),
+        document.getElementById("pUrl"),
+        (imagem) => {
+          estado.produtos.push({
+            id: "P" + Date.now(), nome, categoria, preco, precoAntigo, validade, descricao, imagem,
+            lojaId: lojaAtiva.id, loja: lojaAtiva.nome
+          });
+          document.getElementById("pNome").value = "";
+          document.getElementById("pPreco").value = "";
+          document.getElementById("pPrecoAntigo").value = "";
+          document.getElementById("pValidade").value = "";
+          document.getElementById("pDesc").value = "";
+          document.getElementById("pUrl").value = "";
+          if (document.getElementById("pFile")) document.getElementById("pFile").value = "";
+          guardarLocal();
+          if (msg) msg.textContent = "Produto adicionado.";
+          renderLoja();
+          renderVitrine();
+        }
+      );
     }
 
     function pedirFotoRapida(id) {
@@ -1673,6 +1716,22 @@
       reader.readAsDataURL(file);
     }
 
+    function editarUrlItem(id, novoUrl) {
+      const limpo = (novoUrl || "").trim();
+      const prod = (estado.produtos || []).find((item) => String(item.id) === String(id));
+      if (prod) {
+        prod.imagem = limpo;
+        guardarLocal();
+        renderVitrine();
+        return;
+      }
+      const loja = (estado.lojas || []).find((item) => String(item.id) === String(id));
+      if (loja) {
+        loja.imagem = limpo;
+        guardarLocal();
+      }
+    }
+
     function apagarProduto(id) {
       estado.produtos = (estado.produtos || []).filter((p) => String(p.id) !== String(id));
       guardarLocal();
@@ -1686,14 +1745,20 @@
       document.getElementById("tituloLoja").textContent = `Gestão — ${lojaAtiva.nome}`;
       document.getElementById("estadoLojaBox").innerHTML = `
         <div class="row">
-          <div>
-            <strong>Código:</strong> ${lojaAtiva.codigo || "—"} |
-            <strong>Bairro:</strong> ${lojaAtiva.bairro || "—"} |
-            <strong>Estado:</strong> ${lojaEstaAberta(lojaAtiva) ? "Aberta" : "Fechada"}
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            ${lojaAtiva.imagem ? `<img class="thumb" src="${lojaAtiva.imagem}" alt="${lojaAtiva.nome}" />` : ""}
+            <div>
+              <strong>Código:</strong> ${lojaAtiva.codigo || "—"} |
+              <strong>Bairro:</strong> ${lojaAtiva.bairro || "—"} |
+              <strong>Estado:</strong> ${lojaEstaAberta(lojaAtiva) ? "Aberta" : "Fechada"}
+            </div>
           </div>
-          <button type="button" class="btn-sm" data-toggle-loja="${lojaAtiva.id}">
-            ${lojaEstaAberta(lojaAtiva) ? "Marcar como Fechada" : "Marcar como Aberta"}
-          </button>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <input type="text" style="width:190px; min-height:40px; padding:6px 10px;" placeholder="URL foto loja" value="${lojaAtiva.imagem || ""}" data-url-id="${lojaAtiva.id}" />
+            <button type="button" class="btn-sm" data-toggle-loja="${lojaAtiva.id}">
+              ${lojaEstaAberta(lojaAtiva) ? "Marcar como Fechada" : "Marcar como Aberta"}
+            </button>
+          </div>
         </div>
       `;
       const meus = (estado.produtos || []).filter((p) => p.lojaId === lojaAtiva.id || p.loja === lojaAtiva.nome);
@@ -1706,7 +1771,8 @@
               <div style="font-size:0.9rem; color:var(--muted);">${p.categoria || ""}${p.validade ? " | Validade: " + p.validade : ""}</div>
             </div>
           </div>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <input type="text" style="width:165px; min-height:40px; padding:6px 10px;" placeholder="URL da foto" value="${p.imagem || ""}" data-url-id="${p.id}" />
             <button type="button" class="btn-sm" data-foto-id="${p.id}">Foto</button>
             <button type="button" class="btn-sm btn-danger" data-del-id="${p.id}">Apagar</button>
           </div>
@@ -1724,11 +1790,15 @@
 
       document.getElementById("admLojas").innerHTML = (estado.lojas || []).length ? (estado.lojas || []).map((l) => `
         <div class="row">
-          <div>
-            <strong>${l.nome}</strong> (${l.codigo || "—"}) — ${l.bairro || "—"}
-            <div style="font-size:0.88rem; color:var(--muted);">${lojaEstaAberta(l) ? "Aberta" : "Fechada"}</div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            ${l.imagem ? `<img class="thumb" src="${l.imagem}" alt="${l.nome}" />` : ""}
+            <div>
+              <strong>${l.nome}</strong> (${l.codigo || "—"}) — ${l.bairro || "—"}
+              <div style="font-size:0.88rem; color:var(--muted);">${lojaEstaAberta(l) ? "Aberta" : "Fechada"}</div>
+            </div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <input type="text" style="width:165px; min-height:40px; padding:6px 10px;" placeholder="URL da foto" value="${l.imagem || ""}" data-url-id="${l.id}" />
             <button type="button" class="btn-sm" data-toggle-loja="${l.id}">
               ${lojaEstaAberta(l) ? "Fechar" : "Abrir"}
             </button>
@@ -1747,7 +1817,8 @@
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <input type="number" style="width:110px; min-height:42px; padding:8px 10px;" value="${p.preco || 0}" data-preco-id="${p.id}" />
+            <input type="number" style="width:100px; min-height:40px; padding:6px 10px;" value="${p.preco || 0}" data-preco-id="${p.id}" />
+            <input type="text" style="width:155px; min-height:40px; padding:6px 10px;" placeholder="URL da foto" value="${p.imagem || ""}" data-url-id="${p.id}" />
             <button type="button" class="btn-sm" data-foto-id="${p.id}">Foto</button>
             <button type="button" class="btn-sm btn-danger" data-del-id="${p.id}">Apagar</button>
           </div>
@@ -1850,11 +1921,19 @@
       document.getElementById("btnSalvarServidor")?.addEventListener("click", persistirEstado);
       document.getElementById("btnReporExemplos")?.addEventListener("click", reporExemplos);
       document.getElementById("btnGuardarBanner")?.addEventListener("click", admGuardarBanner);
-      document.getElementById("btnEscolherBanner")?.addEventListener("click", pedirBannerFoto);
       document.getElementById("btnRemoverBannerImg")?.addEventListener("click", removerBannerImg);
-      document.getElementById("bannerFileInput")?.addEventListener("change", onBannerFile);
       document.getElementById("fotoRapidaInput")?.addEventListener("change", onFotoRapida);
       document.getElementById("btnAdmAddProd")?.addEventListener("click", admAddProduto);
+
+      ligarTrocaLive(
+        document.getElementById("admBannerFile"),
+        document.getElementById("admBUrl"),
+        (imagem) => {
+          estado.banner = { ...(estado.banner || {}), imagem };
+          guardarLocal();
+          atualizarBannerView();
+        }
+      );
 
       document.body.addEventListener("click", (e) => {
         const toggleLoja = e.target.closest("[data-toggle-loja]");
@@ -1882,6 +1961,11 @@
         const precoInput = e.target.closest("[data-preco-id]");
         if (precoInput) {
           editarPrecoAdmin(precoInput.dataset.precoId, precoInput.value);
+          return;
+        }
+        const urlInput = e.target.closest("[data-url-id]");
+        if (urlInput) {
+          editarUrlItem(urlInput.dataset.urlId, urlInput.value);
         }
       });
 
