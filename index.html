@@ -785,7 +785,6 @@
   </header>
 
   <input type="file" id="fotoRapidaInput" accept="image/*" class="hidden" />
-  <input type="file" id="bannerFileInput" accept="image/*" class="hidden" />
 
   <div class="modal-backdrop hidden" id="modalProduto">
     <div class="modal-card">
@@ -1102,7 +1101,6 @@
   <script>
     const ADMIN_EMAIL = "lisandroluissemedo@gmail.com";
     const ADMIN_PIN = ["semedo", "moreno"].join("");
-    const STORAGE_KEY = "precocerto_estado_v6";
 
     const FRASES_SLIDE = [
       {
@@ -1148,13 +1146,40 @@
     let slideAtual = 0;
     let timerSlide = null;
 
+    function comprimirArquivoImagem(file, callback) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxLado = 720;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxLado || h > maxLado) {
+            if (w >= h) {
+              h = Math.round((h * maxLado) / w);
+              w = maxLado;
+            } else {
+              w = Math.round((w * maxLado) / h);
+              h = maxLado;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL("image/jpeg", 0.72));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function lerImagemInput(fileInput, urlInput, callback) {
       const file = fileInput?.files?.[0];
       const url = (urlInput?.value || "").trim();
       if (file) {
-        const reader = new FileReader();
-        reader.onload = () => callback(reader.result);
-        reader.readAsDataURL(file);
+        comprimirArquivoImagem(file, callback);
       } else {
         callback(url);
       }
@@ -1164,16 +1189,52 @@
       fileInput?.addEventListener("change", () => {
         const file = fileInput.files?.[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (urlInput) urlInput.value = reader.result;
-          onChange(reader.result);
-        };
-        reader.readAsDataURL(file);
+        comprimirArquivoImagem(file, (dataUrl) => {
+          if (urlInput) urlInput.value = dataUrl;
+          onChange(dataUrl);
+        });
       });
       urlInput?.addEventListener("input", () => {
         onChange((urlInput.value || "").trim());
       });
+    }
+
+    async function guardarNoServidor(statusMsg) {
+      const msgAdm = document.getElementById("msgAdmin");
+      const msgLoja = document.getElementById("msgLoja");
+      try {
+        const res = await fetch("/api/salvar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(estado)
+        });
+        if (res.ok) {
+          const texto = statusMsg || "Guardado no servidor e visível para todos.";
+          if (adminLogado && msgAdm) msgAdm.textContent = texto;
+          if (lojaAtiva && msgLoja) msgLoja.textContent = texto;
+          return true;
+        }
+      } catch (_) {}
+      const fallback = "Sem ligação ao servidor (/api/salvar). Verifica se o servidor está a correr.";
+      if (adminLogado && msgAdm) msgAdm.textContent = fallback;
+      if (lojaAtiva && msgLoja) msgLoja.textContent = fallback;
+      return false;
+    }
+
+    async function carregarDoServidor() {
+      try {
+        const res = await fetch("/dados.json?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+          const dados = await res.json();
+          if (dados && (Array.isArray(dados.lojas) || Array.isArray(dados.produtos))) {
+            estado = {
+              lojas: Array.isArray(dados.lojas) ? dados.lojas : [],
+              produtos: Array.isArray(dados.produtos) ? dados.produtos : [],
+              banner: dados.banner && Object.keys(dados.banner).length ? dados.banner : EXEMPLOS.banner
+            };
+          }
+        }
+      } catch (_) {}
     }
 
     function aplicarSlide(index) {
@@ -1197,28 +1258,6 @@
       timerSlide = setInterval(() => {
         aplicarSlide(slideAtual + 1);
       }, 4500);
-    }
-
-    function guardarLocal() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
-      } catch (_) {}
-    }
-
-    function lerLocal() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.lojas) && Array.isArray(parsed.produtos)) {
-          return {
-            lojas: parsed.lojas,
-            produtos: parsed.produtos,
-            banner: parsed.banner || EXEMPLOS.banner
-          };
-        }
-      } catch (_) {}
-      return null;
     }
 
     function toggleTema() {
@@ -1503,30 +1542,28 @@
       lerImagemInput(
         document.getElementById("admBannerFile"),
         document.getElementById("admBUrl"),
-        (imagem) => {
+        async (imagem) => {
           estado.banner = {
             tituloCustom: tituloVal,
             subCustom: subVal,
             imagem
           };
-          guardarLocal();
           atualizarBannerView();
           if (!tituloVal && !subVal) aplicarSlide(slideAtual);
-          document.getElementById("msgAdmin").textContent = "Atualizado.";
+          await guardarNoServidor("Banner atualizado no servidor para todos.");
         }
       );
     }
 
-    function removerBannerImg() {
+    async function removerBannerImg() {
       estado.banner = { ...(estado.banner || {}), imagem: "" };
       document.getElementById("admBUrl").value = "";
       if (document.getElementById("admBannerFile")) document.getElementById("admBannerFile").value = "";
-      guardarLocal();
       atualizarBannerView();
-      document.getElementById("msgAdmin").textContent = "Imagem removida.";
+      await guardarNoServidor("Imagem do banner removida no servidor.");
     }
 
-    function apagarLoja(id) {
+    async function apagarLoja(id) {
       const loja = (estado.lojas || []).find((l) => String(l.id) === String(id));
       if (!loja) return;
       estado.lojas = (estado.lojas || []).filter((l) => String(l.id) !== String(id));
@@ -1534,14 +1571,11 @@
       if (lojaAtiva && String(lojaAtiva.id) === String(id)) {
         lojaAtiva = null;
       }
-      guardarLocal();
       preencherSelectLojas();
       atualizarContadorLojas();
       renderVitrine();
-      if (adminLogado) {
-        renderAdmin();
-        document.getElementById("msgAdmin").textContent = `Loja "${loja.nome}" apagada.`;
-      }
+      if (adminLogado) renderAdmin();
+      await guardarNoServidor(`Loja "${loja.nome}" apagada no servidor.`);
     }
 
     function admAddProduto() {
@@ -1562,7 +1596,7 @@
       lerImagemInput(
         document.getElementById("admPFile"),
         document.getElementById("admPImg"),
-        (imagem) => {
+        async (imagem) => {
           estado.produtos.push({
             id: "P" + Date.now(),
             nome, categoria, preco, precoAntigo, validade,
@@ -1578,21 +1612,20 @@
           document.getElementById("admPImg").value = "";
           if (document.getElementById("admPFile")) document.getElementById("admPFile").value = "";
           document.getElementById("admPDesc").value = "";
-          guardarLocal();
-          document.getElementById("msgAdmin").textContent = "Produto adicionado.";
           renderAdmin();
           renderVitrine();
+          await guardarNoServidor("Produto guardado no servidor para todos.");
         }
       );
     }
 
-    function editarPrecoAdmin(id, novoPreco) {
+    async function editarPrecoAdmin(id, novoPreco) {
       const p = (estado.produtos || []).find((item) => String(item.id) === String(id));
       const val = Number(novoPreco);
       if (p && val > 0) {
         p.preco = val;
-        guardarLocal();
         renderVitrine();
+        await guardarNoServidor("Preço atualizado no servidor.");
       }
     }
 
@@ -1613,18 +1646,18 @@
       lerImagemInput(
         document.getElementById("lojaImgFile"),
         document.getElementById("lojaImgUrl"),
-        (imagem) => {
+        async (imagem) => {
           const nova = { id: "L" + Date.now(), nome, bairro, abre, fecha, wpp, codigo, aberta: true, imagem };
           estado.lojas.push(nova);
           lojaAtiva = nova;
           document.getElementById("lojaImgUrl").value = "";
           if (document.getElementById("lojaImgFile")) document.getElementById("lojaImgFile").value = "";
-          guardarLocal();
           document.getElementById("btnSair")?.classList.remove("hidden");
           preencherSelectLojas();
           atualizarContadorLojas();
           renderLoja();
           showSection("loja");
+          await guardarNoServidor("Loja criada no servidor e visível para todos.");
         }
       );
     }
@@ -1644,15 +1677,15 @@
       showSection("loja");
     }
 
-    function alternarAbertaLoja(id) {
+    async function alternarAbertaLoja(id) {
       const loja = (estado.lojas || []).find((l) => l.id === id);
       if (!loja) return;
       loja.aberta = !lojaEstaAberta(loja);
-      guardarLocal();
       atualizarContadorLojas();
       renderLoja();
       renderVitrine();
       if (adminLogado) renderAdmin();
+      await guardarNoServidor("Estado da loja atualizado no servidor.");
     }
 
     function addProduto() {
@@ -1673,7 +1706,7 @@
       lerImagemInput(
         document.getElementById("pFile"),
         document.getElementById("pUrl"),
-        (imagem) => {
+        async (imagem) => {
           estado.produtos.push({
             id: "P" + Date.now(), nome, categoria, preco, precoAntigo, validade, descricao, imagem,
             lojaId: lojaAtiva.id, loja: lojaAtiva.nome
@@ -1685,10 +1718,9 @@
           document.getElementById("pDesc").value = "";
           document.getElementById("pUrl").value = "";
           if (document.getElementById("pFile")) document.getElementById("pFile").value = "";
-          guardarLocal();
-          if (msg) msg.textContent = "Produto adicionado.";
           renderLoja();
           renderVitrine();
+          await guardarNoServidor("Produto guardado no servidor para todos.");
         }
       );
     }
@@ -1701,56 +1733,51 @@
     function onFotoRapida(event) {
       const file = event.target.files?.[0];
       if (!file || !itemFotoRapidaId) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+      comprimirArquivoImagem(file, async (dataUrl) => {
         const prod = (estado.produtos || []).find((item) => String(item.id) === String(itemFotoRapidaId));
         if (prod) {
-          prod.imagem = reader.result;
-          guardarLocal();
+          prod.imagem = dataUrl;
           renderVitrine();
-          if (adminLogado) renderAdmin();
-          if (lojaAtiva) renderLoja();
         } else {
           const loja = (estado.lojas || []).find((item) => String(item.id) === String(itemFotoRapidaId));
           if (loja) {
-            loja.imagem = reader.result;
-            guardarLocal();
-            if (adminLogado) renderAdmin();
-            if (lojaAtiva) renderLoja();
+            loja.imagem = dataUrl;
           }
         }
+        if (adminLogado) renderAdmin();
+        if (lojaAtiva) renderLoja();
         itemFotoRapidaId = null;
         event.target.value = "";
-      };
-      reader.readAsDataURL(file);
+        await guardarNoServidor("Foto guardada no servidor para todos.");
+      });
     }
 
-    function editarUrlItem(id, novoUrl) {
+    async function editarUrlItem(id, novoUrl) {
       const limpo = (novoUrl || "").trim();
       const prod = (estado.produtos || []).find((item) => String(item.id) === String(id));
       if (prod) {
         prod.imagem = limpo;
-        guardarLocal();
         renderVitrine();
         if (adminLogado) renderAdmin();
         if (lojaAtiva) renderLoja();
+        await guardarNoServidor("URL da foto guardada no servidor.");
         return;
       }
       const loja = (estado.lojas || []).find((item) => String(item.id) === String(id));
       if (loja) {
         loja.imagem = limpo;
-        guardarLocal();
         if (adminLogado) renderAdmin();
         if (lojaAtiva) renderLoja();
+        await guardarNoServidor("URL da foto da loja guardada no servidor.");
       }
     }
 
-    function apagarProduto(id) {
+    async function apagarProduto(id) {
       estado.produtos = (estado.produtos || []).filter((p) => String(p.id) !== String(id));
-      guardarLocal();
       renderLoja();
       renderVitrine();
       if (adminLogado) renderAdmin();
+      await guardarNoServidor("Produto apagado no servidor.");
     }
 
     function renderLoja() {
@@ -1841,33 +1868,15 @@
       `).join("");
     }
 
-    async function persistirEstado() {
-      guardarLocal();
-      const msg = document.getElementById("msgAdmin");
-      try {
-        const res = await fetch("/api/salvar", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(estado)
-        });
-        if (res.ok) {
-          if (msg) msg.textContent = "Guardado no servidor e no navegador.";
-          return;
-        }
-      } catch (_) {}
-      if (msg) msg.textContent = "Guardado no navegador.";
-    }
-
-    function reporExemplos() {
+    async function reporExemplos() {
       estado = JSON.parse(JSON.stringify(EXEMPLOS));
-      guardarLocal();
       atualizarBannerView();
       aplicarSlide(0);
       preencherSelectLojas();
       atualizarContadorLojas();
       renderVitrine();
       if (adminLogado) renderAdmin();
-      document.getElementById("msgAdmin").textContent = "Exemplos repostos.";
+      await guardarNoServidor("Exemplos repostos no servidor.");
     }
 
     function ligarEventos() {
@@ -1933,7 +1942,7 @@
         if (e.key === "Enter") loginAdmin();
       });
 
-      document.getElementById("btnSalvarServidor")?.addEventListener("click", persistirEstado);
+      document.getElementById("btnSalvarServidor")?.addEventListener("click", () => guardarNoServidor());
       document.getElementById("btnReporExemplos")?.addEventListener("click", reporExemplos);
       document.getElementById("btnGuardarBanner")?.addEventListener("click", admGuardarBanner);
       document.getElementById("btnRemoverBannerImg")?.addEventListener("click", removerBannerImg);
@@ -1945,7 +1954,6 @@
         document.getElementById("admBUrl"),
         (imagem) => {
           estado.banner = { ...(estado.banner || {}), imagem };
-          guardarLocal();
           atualizarBannerView();
         }
       );
@@ -1994,28 +2002,7 @@
 
     async function iniciar() {
       ligarEventos();
-      const localData = lerLocal();
-      if (localData) {
-        estado = localData;
-      }
-
-      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-        try {
-          const res = await fetch("/dados.json");
-          if (res.ok) {
-            const dados = await res.json();
-            if ((dados.lojas && dados.lojas.length) || (dados.produtos && dados.produtos.length)) {
-              estado = {
-                lojas: dados.lojas || [],
-                produtos: dados.produtos || [],
-                banner: dados.banner && Object.keys(dados.banner).length ? dados.banner : EXEMPLOS.banner
-              };
-              guardarLocal();
-            }
-          }
-        } catch (_) {}
-      }
-
+      await carregarDoServidor();
       preencherSelectLojas();
       atualizarContadorLojas();
       atualizarBannerView();
