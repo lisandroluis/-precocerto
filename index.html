@@ -758,36 +758,35 @@
 <body>
   <header>
     <div class="header-inner">
-      <div class="logo-box" onclick="showSection('vitrine')">
+      <div class="logo-box" id="logoHome">
         <div class="logo-main">Preço<span>Certo</span></div>
         <div class="logo-sub">Compare. Escolha. Economize.</div>
       </div>
 
       <div class="top-search">
-        <input type="text" id="buscaTopo" placeholder="Pesquise um produto ou uma loja..." oninput="sincronizarBusca(this.value)" />
-        <button type="button" onclick="carregarComSkeleton()">Buscar</button>
+        <input type="text" id="buscaTopo" placeholder="Pesquise um produto ou uma loja..." />
+        <button type="button" id="btnBuscarTopo">Buscar</button>
       </div>
 
       <div class="top-nav">
-        <button type="button" class="nav-pill-btn active" id="navInicio" onclick="showSection('vitrine')">Início</button>
-        <button type="button" class="nav-pill-btn" id="navComparar" onclick="focarComparacao()">Comparar</button>
-        <button type="button" class="nav-pill-btn" id="navLoja" onclick="openLoja()">Minha Loja</button>
-        <button type="button" class="nav-pill-btn" id="btnTema" onclick="toggleTema()">Modo Escuro</button>
-        <button type="button" class="nav-pill-btn admin-btn hidden" id="btnVoltarAdmin" onclick="openAdmin()">Voltar ao Admin</button>
-        <button type="button" class="nav-pill-btn hidden" id="btnSair" onclick="sair()">Sair</button>
+        <button type="button" class="nav-pill-btn active" id="navInicio">Início</button>
+        <button type="button" class="nav-pill-btn" id="navComparar">Comparar</button>
+        <button type="button" class="nav-pill-btn" id="navLoja">Minha Loja</button>
+        <button type="button" class="nav-pill-btn" id="btnTema">Modo Escuro</button>
+        <button type="button" class="nav-pill-btn admin-btn hidden" id="btnVoltarAdmin">Voltar ao Admin</button>
+        <button type="button" class="nav-pill-btn hidden" id="btnSair">Sair</button>
       </div>
     </div>
   </header>
 
-  <input type="file" id="fotoRapidaInput" accept="image/*" class="hidden" onchange="onFotoRapida(event)" />
-  <input type="file" id="bannerFileInput" accept="image/*" class="hidden" onchange="onBannerFile(event)" />
+  <input type="file" id="fotoRapidaInput" accept="image/*" class="hidden" />
+  <input type="file" id="bannerFileInput" accept="image/*" class="hidden" />
 
-  <!-- Modal completo ao clicar em cima do produto -->
-  <div class="modal-backdrop hidden" id="modalProduto" onclick="fecharModalBackdrop(event)">
+  <div class="modal-backdrop hidden" id="modalProduto">
     <div class="modal-card">
       <div class="modal-top">
         <h3 id="modalTitulo" style="font-size:1.4rem; font-weight:900;"></h3>
-        <button type="button" class="btn-sm" onclick="fecharModal()">Fechar</button>
+        <button type="button" class="btn-sm" id="btnFecharModal">Fechar</button>
       </div>
       <div class="modal-img-box">
         <img id="modalImg" src="" alt="" />
@@ -801,15 +800,14 @@
 
   <main class="container">
     <section id="secVitrine">
-      <!-- Banner principal em primeiro lugar -->
       <div class="hero-banner" id="heroBanner">
         <img id="bannerImgView" class="hero-custom-bg hidden" src="" alt="Banner" />
         <div class="hero-content">
           <h1 class="hero-title" id="bannerTituloView">Encontre os melhores preços dos produtos e das lojas, <span>num só lugar!</span></h1>
           <p class="hero-sub" id="bannerSubView">Compare. Escolha. Economize.</p>
           <div class="hero-search-row">
-            <input type="text" id="buscaHero" placeholder="Pesquise um produto..." oninput="sincronizarBusca(this.value)" onkeydown="if(event.key==='Enter') carregarComSkeleton()" />
-            <button type="button" class="btn-orange" onclick="carregarComSkeleton()">Buscar</button>
+            <input type="text" id="buscaHero" placeholder="Pesquise um produto..." />
+            <button type="button" class="btn-orange" id="btnBuscarHero">Buscar</button>
           </div>
         </div>
         <div class="hero-art" id="bannerArtBox">
@@ -818,9 +816,9 @@
           <div style="font-size:0.92rem; color:#E0E7FF;">Descontos, validades e lojas perto de ti</div>
         </div>
         <div class="hero-dots">
-          <button type="button" class="hero-dot active" onclick="selecionarGancho('ofertas')"></button>
-          <button type="button" class="hero-dot" onclick="selecionarGancho('baratos')"></button>
-          <button type="button" class="hero-dot" onclick="selecionarGancho('novos')"></button>
+          <button type="button" class="hero-dot active" data-hook="ofertas"></button>
+          <button type="button" class="hero-dot" data-hook="baratos"></button>
+          <button type="button" class="hero-dot" data-hook="novos"></button>
         </div>
       </div>
 
@@ -833,27 +831,27 @@
 
       <div class="sec-head">
         <h2 class="sec-heading">Categorias em Destaque</h2>
-        <button type="button" class="sec-link" onclick="selecionarCategoria('Todos')">Ver todas as categorias</button>
+        <button type="button" class="sec-link" id="btnVerTodasCat">Ver todas as categorias</button>
       </div>
 
       <div class="cat-grid" id="catGrid">
-        <button type="button" class="cat-card active" data-cat="Todos" onclick="selecionarCategoria('Todos')">Todos</button>
-        <button type="button" class="cat-card" data-cat="Descontos" onclick="selecionarCategoria('Descontos')">Descontos</button>
-        <button type="button" class="cat-card" data-cat="Validade" onclick="selecionarCategoria('Validade')">Validade</button>
-        <button type="button" class="cat-card" data-cat="Higiene" onclick="selecionarCategoria('Higiene')">Higiene</button>
-        <button type="button" class="cat-card" data-cat="Limpeza" onclick="selecionarCategoria('Limpeza')">Limpeza</button>
-        <button type="button" class="cat-card" data-cat="Mercearia" onclick="selecionarCategoria('Mercearia')">Mercearia</button>
-        <button type="button" class="cat-card" data-cat="Bebidas" onclick="selecionarCategoria('Bebidas')">Bebidas</button>
-        <button type="button" class="cat-card" data-cat="Outros" onclick="selecionarCategoria('Outros')">Outros</button>
+        <button type="button" class="cat-card active" data-cat="Todos">Todos</button>
+        <button type="button" class="cat-card" data-cat="Descontos">Descontos</button>
+        <button type="button" class="cat-card" data-cat="Validade">Validade</button>
+        <button type="button" class="cat-card" data-cat="Higiene">Higiene</button>
+        <button type="button" class="cat-card" data-cat="Limpeza">Limpeza</button>
+        <button type="button" class="cat-card" data-cat="Mercearia">Mercearia</button>
+        <button type="button" class="cat-card" data-cat="Bebidas">Bebidas</button>
+        <button type="button" class="cat-card" data-cat="Outros">Outros</button>
       </div>
 
       <div class="filter-bar">
         <div class="filter-left">
-          <select id="filtroLoja" onchange="carregarComSkeleton()">
+          <select id="filtroLoja">
             <option value="all">Todas as lojas</option>
           </select>
           <label class="check-open">
-            <input type="checkbox" id="soAbertas" onchange="carregarComSkeleton()" />
+            <input type="checkbox" id="soAbertas" />
             <span>Só lojas abertas</span>
           </label>
         </div>
@@ -862,7 +860,7 @@
 
       <div class="sec-head">
         <h2 class="sec-heading">Os Melhores Preços</h2>
-        <button type="button" class="sec-link" onclick="selecionarGancho('baratos')">Ver mais produtos</button>
+        <button type="button" class="sec-link" id="btnVerMaisProd">Ver mais produtos</button>
       </div>
 
       <div class="deals-layout">
@@ -872,7 +870,7 @@
           <h3>Poupe Mais!</h3>
           <p>Receba as melhores ofertas e novidades.</p>
           <input type="email" id="subEmail" placeholder="O seu email..." />
-          <button type="button" class="btn-orange" onclick="subscreverOfertas()">Subscrever</button>
+          <button type="button" class="btn-orange" id="btnSubscrever">Subscrever</button>
           <div id="msgSub" style="font-size:0.9rem; font-weight:700; color:#FEF08A;"></div>
         </aside>
       </div>
@@ -908,7 +906,7 @@
             <label for="lojaCod">Código (opcional)</label>
             <input type="text" id="lojaCod" placeholder="Ex: MINHA1" />
           </div>
-          <button type="button" class="btn-blue" onclick="criarLoja()">Criar Loja</button>
+          <button type="button" class="btn-blue" id="btnCriarLoja">Criar Loja</button>
           <div class="err" id="errCriar"></div>
         </div>
 
@@ -916,9 +914,9 @@
           <h2>Entrar na Loja</h2>
           <div class="field">
             <label for="codEntrar">Código da loja</label>
-            <input type="text" id="codEntrar" placeholder="Ex: LOJA1" onkeydown="if(event.key==='Enter') entrarLoja()" />
+            <input type="text" id="codEntrar" placeholder="Ex: LOJA1" />
           </div>
-          <button type="button" class="btn-blue" onclick="entrarLoja()">Entrar</button>
+          <button type="button" class="btn-blue" id="btnEntrarLoja">Entrar</button>
           <div class="err" id="errEntrar"></div>
         </div>
       </div>
@@ -972,7 +970,7 @@
             <input type="text" id="pUrl" placeholder="https://..." />
           </div>
         </div>
-        <button type="button" class="btn-blue" onclick="addProduto()">Guardar Produto</button>
+        <button type="button" class="btn-blue" id="btnAddProdLoja">Guardar Produto</button>
         <div class="ok-msg" id="msgLoja"></div>
       </div>
 
@@ -991,9 +989,9 @@
         </div>
         <div class="field">
           <label for="admPin">PIN</label>
-          <input type="password" id="admPin" autocomplete="current-password" placeholder="semedo moreno" onkeydown="if(event.key==='Enter') loginAdmin()" />
+          <input type="password" id="admPin" autocomplete="current-password" placeholder="semedo moreno" />
         </div>
-        <button type="button" class="btn-blue" onclick="loginAdmin()">Entrar</button>
+        <button type="button" class="btn-blue" id="btnLoginAdmin">Entrar</button>
         <div class="err" id="errAdmin"></div>
       </div>
     </section>
@@ -1003,8 +1001,8 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <h2 style="margin:0;">Painel do Administrador</h2>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="button" class="btn-blue" onclick="persistirEstado()">Guardar no Servidor</button>
-            <button type="button" class="btn-sm" onclick="reporExemplos()">Repor exemplos</button>
+            <button type="button" class="btn-blue" id="btnSalvarServidor">Guardar no Servidor</button>
+            <button type="button" class="btn-sm" id="btnReporExemplos">Repor exemplos</button>
           </div>
         </div>
         <div id="admStats" style="margin-top:10px; font-weight:700;"></div>
@@ -1028,8 +1026,8 @@
           </div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button type="button" class="btn-blue" onclick="admGuardarBanner()">Guardar Banner</button>
-          <button type="button" class="btn-sm" onclick="pedirBannerFoto()">Escolher imagem do dispositivo</button>
+          <button type="button" class="btn-blue" id="btnGuardarBanner">Guardar Banner</button>
+          <button type="button" class="btn-sm" id="btnEscolherBanner">Escolher imagem do dispositivo</button>
         </div>
       </div>
 
@@ -1075,7 +1073,7 @@
             <input type="text" id="admPDesc" />
           </div>
         </div>
-        <button type="button" class="btn-blue" onclick="admAddProduto()">Adicionar Produto</button>
+        <button type="button" class="btn-blue" id="btnAdmAddProd">Adicionar Produto</button>
       </div>
 
       <div class="panel">
@@ -1091,7 +1089,7 @@
   </main>
 
   <script>
-    const ADMIN_EMAIL = "lisandroluissemedo@gmail.com";[cite: 1]
+    const ADMIN_EMAIL = "lisandroluissemedo@gmail.com";
     const ADMIN_PIN = "semedo moreno";
 
     const EXEMPLOS = {
@@ -1114,7 +1112,7 @@
       ]
     };
 
-    let estado = { lojas: [], produtos: [], banner: {} };
+    let estado = JSON.parse(JSON.stringify(EXEMPLOS));
     let hookAtual = "ofertas";
     let categoriaAtual = "Todos";
     let lojaAtiva = null;
@@ -1229,7 +1227,7 @@
           <div class="skel-box" style="height:42px;"></div>
         </div>
       `).join("");
-      setTimeout(renderVitrine, 120);
+      setTimeout(renderVitrine, 100);
     }
 
     function preencherSelectLojas() {
@@ -1305,7 +1303,7 @@
         const aberta = lojaEstaAberta(lojaObj);
         const pct = calcularDescontoPct(p.preco, p.precoAntigo);
         return `
-          <article class="prod-card" onclick="abrirDetalhe('${p.id || ""}')">
+          <article class="prod-card" data-prod-id="${p.id || ""}">
             <div class="prod-img-wrap">
               ${p.imagem ? `<img src="${p.imagem}" alt="${p.nome || ""}" />` : `<span style="color:var(--muted); font-weight:800;">Sem foto</span>`}
             </div>
@@ -1322,7 +1320,7 @@
             <div class="prod-meta">${p.validade ? `Validade: ${p.validade}` : "Sem data de validade"}</div>
             <div class="prod-meta">${p.loja || lojaObj?.nome || "Loja"}</div>
             <div class="prod-status ${aberta ? "open" : "closed"}">${aberta ? "Aberta agora" : "Fechada"}</div>
-            <button type="button" class="btn-details" onclick="event.stopPropagation(); abrirDetalhe('${p.id || ""}')">Ver Detalhes</button>
+            <button type="button" class="btn-details" data-detail-id="${p.id || ""}">Ver Detalhes</button>
           </article>
         `;
       }).join("");
@@ -1372,10 +1370,6 @@
 
     function fecharModal() {
       document.getElementById("modalProduto")?.classList.add("hidden");
-    }
-
-    function fecharModalBackdrop(e) {
-      if (e.target.id === "modalProduto") fecharModal();
     }
 
     function subscreverOfertas() {
@@ -1609,7 +1603,7 @@
             <strong>Bairro:</strong> ${lojaAtiva.bairro || "—"} |
             <strong>Estado:</strong> ${lojaEstaAberta(lojaAtiva) ? "Aberta" : "Fechada"}
           </div>
-          <button type="button" class="btn-sm" onclick="alternarAbertaLoja('${lojaAtiva.id}')">
+          <button type="button" class="btn-sm" data-toggle-loja="${lojaAtiva.id}">
             ${lojaEstaAberta(lojaAtiva) ? "Marcar como Fechada" : "Marcar como Aberta"}
           </button>
         </div>
@@ -1625,8 +1619,8 @@
             </div>
           </div>
           <div style="display:flex; gap:8px;">
-            <button type="button" class="btn-sm" onclick="pedirFotoRapida('${p.id}')">Foto</button>
-            <button type="button" class="btn-sm btn-danger" onclick="apagarProduto('${p.id}')">Apagar</button>
+            <button type="button" class="btn-sm" data-foto-id="${p.id}">Foto</button>
+            <button type="button" class="btn-sm btn-danger" data-del-id="${p.id}">Apagar</button>
           </div>
         </div>
       `).join("") : `<div style="color:var(--muted); font-weight:700;">Sem produtos nesta loja.</div>`;
@@ -1643,7 +1637,7 @@
       document.getElementById("admLojas").innerHTML = (estado.lojas || []).map((l) => `
         <div class="row">
           <div><strong>${l.nome}</strong> (${l.codigo || "—"}) — ${l.bairro || "—"}</div>
-          <button type="button" class="btn-sm" onclick="alternarAbertaLoja('${l.id}')">
+          <button type="button" class="btn-sm" data-toggle-loja="${l.id}">
             ${lojaEstaAberta(l) ? "Aberta (Fechar)" : "Fechada (Abrir)"}
           </button>
         </div>
@@ -1659,9 +1653,9 @@
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <input type="number" style="width:110px; min-height:42px; padding:8px 10px;" value="${p.preco || 0}" onchange="editarPrecoAdmin('${p.id}', this.value)" />
-            <button type="button" class="btn-sm" onclick="pedirFotoRapida('${p.id}')">Foto</button>
-            <button type="button" class="btn-sm btn-danger" onclick="apagarProduto('${p.id}')">Apagar</button>
+            <input type="number" style="width:110px; min-height:42px; padding:8px 10px;" value="${p.preco || 0}" data-preco-id="${p.id}" />
+            <button type="button" class="btn-sm" data-foto-id="${p.id}">Foto</button>
+            <button type="button" class="btn-sm btn-danger" data-del-id="${p.id}">Apagar</button>
           </div>
         </div>
       `).join("");
@@ -1693,29 +1687,122 @@
       document.getElementById("msgAdmin").textContent = "Exemplos repostos.";
     }
 
-    window.addEventListener("keydown", (e) => {
-      if (e.ctrlKey && e.altKey && !e.shiftKey && !e.metaKey && e.key.toLowerCase() === "a") {
-        e.preventDefault();
-        openAdmin();
-      }
-    });
+    function ligarEventos() {
+      document.getElementById("logoHome")?.addEventListener("click", () => showSection("vitrine"));
+      document.getElementById("navInicio")?.addEventListener("click", () => showSection("vitrine"));
+      document.getElementById("navComparar")?.addEventListener("click", focarComparacao);
+      document.getElementById("navLoja")?.addEventListener("click", openLoja);
+      document.getElementById("btnTema")?.addEventListener("click", toggleTema);
+      document.getElementById("btnVoltarAdmin")?.addEventListener("click", openAdmin);
+      document.getElementById("btnSair")?.addEventListener("click", sair);
+
+      document.getElementById("buscaTopo")?.addEventListener("input", (e) => sincronizarBusca(e.target.value));
+      document.getElementById("buscaHero")?.addEventListener("input", (e) => sincronizarBusca(e.target.value));
+      document.getElementById("buscaHero")?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") carregarComSkeleton();
+      });
+      document.getElementById("btnBuscarTopo")?.addEventListener("click", carregarComSkeleton);
+      document.getElementById("btnBuscarHero")?.addEventListener("click", carregarComSkeleton);
+
+      document.querySelectorAll(".hero-dot").forEach((dot) => {
+        dot.addEventListener("click", () => selecionarGancho(dot.dataset.hook));
+      });
+
+      document.getElementById("btnVerTodasCat")?.addEventListener("click", () => selecionarCategoria("Todos"));
+      document.getElementById("btnVerMaisProd")?.addEventListener("click", () => selecionarGancho("baratos"));
+
+      document.querySelectorAll(".cat-card").forEach((card) => {
+        card.addEventListener("click", () => selecionarCategoria(card.dataset.cat));
+      });
+
+      document.getElementById("filtroLoja")?.addEventListener("change", carregarComSkeleton);
+      document.getElementById("soAbertas")?.addEventListener("change", carregarComSkeleton);
+      document.getElementById("btnSubscrever")?.addEventListener("click", subscreverOfertas);
+
+      document.getElementById("btnFecharModal")?.addEventListener("click", fecharModal);
+      document.getElementById("modalProduto")?.addEventListener("click", (e) => {
+        if (e.target.id === "modalProduto") fecharModal();
+      });
+
+      document.getElementById("grid")?.addEventListener("click", (e) => {
+        const detailBtn = e.target.closest("[data-detail-id]");
+        if (detailBtn) {
+          abrirDetalhe(detailBtn.dataset.detailId);
+          return;
+        }
+        const card = e.target.closest("[data-prod-id]");
+        if (card) {
+          abrirDetalhe(card.dataset.prodId);
+        }
+      });
+
+      document.getElementById("btnCriarLoja")?.addEventListener("click", criarLoja);
+      document.getElementById("btnEntrarLoja")?.addEventListener("click", entrarLoja);
+      document.getElementById("codEntrar")?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") entrarLoja();
+      });
+
+      document.getElementById("btnAddProdLoja")?.addEventListener("click", addProduto);
+      document.getElementById("btnLoginAdmin")?.addEventListener("click", loginAdmin);
+      document.getElementById("admPin")?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") loginAdmin();
+      });
+
+      document.getElementById("btnSalvarServidor")?.addEventListener("click", persistirEstado);
+      document.getElementById("btnReporExemplos")?.addEventListener("click", reporExemplos);
+      document.getElementById("btnGuardarBanner")?.addEventListener("click", admGuardarBanner);
+      document.getElementById("btnEscolherBanner")?.addEventListener("click", pedirBannerFoto);
+      document.getElementById("bannerFileInput")?.addEventListener("change", onBannerFile);
+      document.getElementById("fotoRapidaInput")?.addEventListener("change", onFotoRapida);
+      document.getElementById("btnAdmAddProd")?.addEventListener("click", admAddProduto);
+
+      document.body.addEventListener("click", (e) => {
+        const toggleLoja = e.target.closest("[data-toggle-loja]");
+        if (toggleLoja) {
+          alternarAbertaLoja(toggleLoja.dataset.toggleLoja);
+          return;
+        }
+        const fotoBtn = e.target.closest("[data-foto-id]");
+        if (fotoBtn) {
+          pedirFotoRapida(fotoBtn.dataset.fotoId);
+          return;
+        }
+        const delBtn = e.target.closest("[data-del-id]");
+        if (delBtn) {
+          apagarProduto(delBtn.dataset.delId);
+        }
+      });
+
+      document.body.addEventListener("change", (e) => {
+        const precoInput = e.target.closest("[data-preco-id]");
+        if (precoInput) {
+          editarPrecoAdmin(precoInput.dataset.precoId, precoInput.value);
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "a") {
+          e.preventDefault();
+          openAdmin();
+        }
+      });
+    }
 
     async function iniciar() {
+      ligarEventos();
       try {
         const res = await fetch("/dados.json");
         if (res.ok) {
           const dados = await res.json();
-          estado = {
-            lojas: dados.lojas || [],
-            produtos: dados.produtos || [],
-            banner: dados.banner || {}
-          };
+          if ((dados.lojas && dados.lojas.length) || (dados.produtos && dados.produtos.length)) {
+            estado = {
+              lojas: dados.lojas || [],
+              produtos: dados.produtos || [],
+              banner: dados.banner && Object.keys(dados.banner).length ? dados.banner : EXEMPLOS.banner
+            };
+          }
         }
       } catch (_) {}
-
-      if (!estado.lojas.length && !estado.produtos.length) {
-        estado = JSON.parse(JSON.stringify(EXEMPLOS));
-      }
 
       preencherSelectLojas();
       atualizarContadorLojas();
