@@ -1102,7 +1102,7 @@
   <script>
     const ADMIN_EMAIL = "lisandroluissemedo@gmail.com";
     const ADMIN_PIN = ["semedo", "moreno"].join("");
-    const STORAGE_KEY = "precocerto_estado_v5";
+    const STORAGE_KEY = "precocerto_estado_v6";
 
     const FRASES_SLIDE = [
       {
@@ -1144,7 +1144,7 @@
     let categoriaAtual = "Todos";
     let lojaAtiva = null;
     let adminLogado = false;
-    let produtoFotoRapidaId = null;
+    let itemFotoRapidaId = null;
     let slideAtual = 0;
     let timerSlide = null;
 
@@ -1694,24 +1694,33 @@
     }
 
     function pedirFotoRapida(id) {
-      produtoFotoRapidaId = id;
+      itemFotoRapidaId = id;
       document.getElementById("fotoRapidaInput")?.click();
     }
 
     function onFotoRapida(event) {
       const file = event.target.files?.[0];
-      if (!file || !produtoFotoRapidaId) return;
+      if (!file || !itemFotoRapidaId) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const p = (estado.produtos || []).find((item) => String(item.id) === String(produtoFotoRapidaId));
-        if (p) {
-          p.imagem = reader.result;
+        const prod = (estado.produtos || []).find((item) => String(item.id) === String(itemFotoRapidaId));
+        if (prod) {
+          prod.imagem = reader.result;
           guardarLocal();
           renderVitrine();
           if (adminLogado) renderAdmin();
           if (lojaAtiva) renderLoja();
+        } else {
+          const loja = (estado.lojas || []).find((item) => String(item.id) === String(itemFotoRapidaId));
+          if (loja) {
+            loja.imagem = reader.result;
+            guardarLocal();
+            if (adminLogado) renderAdmin();
+            if (lojaAtiva) renderLoja();
+          }
         }
-        produtoFotoRapidaId = null;
+        itemFotoRapidaId = null;
+        event.target.value = "";
       };
       reader.readAsDataURL(file);
     }
@@ -1723,12 +1732,16 @@
         prod.imagem = limpo;
         guardarLocal();
         renderVitrine();
+        if (adminLogado) renderAdmin();
+        if (lojaAtiva) renderLoja();
         return;
       }
       const loja = (estado.lojas || []).find((item) => String(item.id) === String(id));
       if (loja) {
         loja.imagem = limpo;
         guardarLocal();
+        if (adminLogado) renderAdmin();
+        if (lojaAtiva) renderLoja();
       }
     }
 
@@ -1754,7 +1767,8 @@
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <input type="text" style="width:190px; min-height:40px; padding:6px 10px;" placeholder="URL foto loja" value="${lojaAtiva.imagem || ""}" data-url-id="${lojaAtiva.id}" />
+            <input type="text" style="width:180px; min-height:40px; padding:6px 10px;" placeholder="URL foto loja" value="${lojaAtiva.imagem || ""}" data-url-id="${lojaAtiva.id}" />
+            <button type="button" class="btn-sm" data-foto-id="${lojaAtiva.id}">Foto</button>
             <button type="button" class="btn-sm" data-toggle-loja="${lojaAtiva.id}">
               ${lojaEstaAberta(lojaAtiva) ? "Marcar como Fechada" : "Marcar como Aberta"}
             </button>
@@ -1799,6 +1813,7 @@
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <input type="text" style="width:165px; min-height:40px; padding:6px 10px;" placeholder="URL da foto" value="${l.imagem || ""}" data-url-id="${l.id}" />
+            <button type="button" class="btn-sm" data-foto-id="${l.id}">Foto</button>
             <button type="button" class="btn-sm" data-toggle-loja="${l.id}">
               ${lojaEstaAberta(l) ? "Fechar" : "Abrir"}
             </button>
