@@ -61,10 +61,10 @@
     },
     {
       "id": 3,
-      "name": "Arroz Branco 5kg",
+      "name": "Arroz Branco Biju 5kg",
       "category": "Mercearia",
       "description": "Arroz branco de grão selecionado em saco de 5 kg, solto e ideal para refeições em família.",
-      "price": 450,
+      "price": 120,
       "oldPrice": 520,
       "expiryDate": "2027-05-10",
       "storeId": 1,
